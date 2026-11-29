@@ -23,18 +23,21 @@ description: 验证 InKCre 文档站、Python Peer、Web、WebExt 和 Registry �
 
 Web 与 WebExt 的普通 CI 验收使用 `impl-ts` 声明准入的镜像。变更触及消费者依赖的数据库结构、协议或运行时生命周期时，把受影响消费者对准生产方报告的候选。先在 `impl-ts` 安装锁定依赖并运行 `pnpm exec playwright install chromium`。按 [TypeScript 本地运行说明](https://github.com/InKCre/impl-ts/blob/main/docs/40-deployment/development-runtime.md) 检查 Docker 或 SSH 提供方。验收入口会创建并清理自己的 Compose 项目和数据库。
 
-在 `impl-ts` 工作树记录 `git rev-parse HEAD`，把 `INKCRE_CORE_IMAGE` 设为可读取的 OCI 摘要，或同一 Docker daemon 中的完整本地镜像 ID。使用 [Python 产物说明](https://github.com/InKCre/impl-py/blob/main/docs/40-deployment/docker.md) 或发布工作流取得身份。根据受影响的消费者运行：
+在 `impl-ts` 工作树选择要验证的 Python 工作树：
 
 ```sh
-pnpm test:e2e:web
-pnpm test:e2e:webext
+pnpm test:e2e:core ../impl-py
 ```
+
+默认运行 Web 和 WebExt。只验证一个消费者时，在路径后加 `web` 或 `webext`。先暂存新增的 Python 源文件。命令从同一快照生成源码镜像和数据库契约，检查镜像、契约和 Docker daemon 身份，再给每个消费者创建独立数据库。复用已有的 OCI 摘要时，使用 [TypeScript 本地运行说明](https://github.com/InKCre/impl-ts/blob/main/docs/40-deployment/development-runtime.md) 的候选镜像配置。
 
 运行结束后记录实际镜像、Core 源码版本、数据库契约、消费者源码版本及旅程结果。启动失败时，先用 `docker context inspect --format '{{.Endpoints.docker.Host}}'` 检查本机 Docker context，并查看 `test-results/database/` 下的运行器诊断。浏览器失败证据在 `test-results/playwright/`。生产方镜像发布成功和消费者使用其他镜像通过，各自只证明各自运行的版本。
 
 ## Registry 到 Peer
 
-涉及分发资格、安装或恢复时，使用 [共享发行与安装契约](../../../20-product-tdd/extension-release-and-installation.md) 的验收边界。在拥有目标 Registry 和 Peer 的隔离环境中，通过 Web 应用选择并启用确切分发。记录 Registry origin、确切 Release、制品身份和目标 Peer。观察目标 Peer 实际运行，重开或重启后再次查询。分别说明是 Registry 真实发布链、真实宿主安装链，还是两段都在同一次旅程中执行。
+在 `ext-reg` 工作树运行 `pdm run registry:verify-peer ../impl-py`，可验证候选 Registry、Toolkit 和 Python Runtime 的整条安装链。命令从两个工作树构建候选，在一次性 PostgreSQL 和 Moto 上发布确切 wheel，随后由真实 Python Peer 选择、重执行、启用并冷重启。对照输出中两端的镜像、源码版本、具体 Release 及 wheel 摘要。环境和入口由 [Registry 本地开发说明](https://github.com/InKCre/ext-reg/blob/main/docs/40-deployment/local-development.md) 维护。
+
+涉及其他分发或宿主时，按 [共享发行与安装契约](../../../20-product-tdd/extension-release-and-installation.md) 确定目标环境、确切分发和运行后的独立观察。
 
 ## 审计已有测试
 
