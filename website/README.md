@@ -14,9 +14,11 @@ pnpm --dir website check
 pnpm --dir website preview
 ```
 
-The deterministic `check` command verifies formatting, builds the production site with VitePress's
-dead-link checks enabled, and checks the generated route, metadata, locale, source-link, and sitemap
-contract. Dependency advisories remain a separate, network-dependent check:
+The deterministic `check` command verifies formatting and builds the production site. VitePress
+checks Markdown links, and the build verifies that local navigation and sidebar links resolve to
+rendered pages. It generates `robots.txt` from the same canonical origin as the sitemap. The Pages
+smoke checks the served status, metadata, locale, sitemap, robots and indexing headers. Dependency
+advisories remain a separate, network-dependent check:
 
 ```sh
 pnpm --dir website audit --audit-level high

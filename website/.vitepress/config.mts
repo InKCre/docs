@@ -1,5 +1,6 @@
 import { defineConfig, type HeadConfig } from 'vitepress'
 import { canonicalOrigin, defaultLanguage } from '../scripts/site-contract.mjs'
+import { finishBuild } from './finish-build.mts'
 
 const description =
   'InKCre collects information from the tools you use so you can find it and put it to use.'
@@ -25,6 +26,7 @@ export default defineConfig({
   sitemap: {
     hostname: canonicalOrigin,
   },
+  buildEnd: finishBuild,
   transformPageData(pageData) {
     const url = new URL(
       pageData.relativePath.replace(/(?:(^|\/)index)?\.md$/, '$1'),
