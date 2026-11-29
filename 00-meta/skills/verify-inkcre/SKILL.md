@@ -31,6 +31,8 @@ pnpm test:e2e:core ../impl-py
 
 默认运行 Web 和 WebExt。只验证一个消费者时，在路径后加 `web` 或 `webext`。先暂存新增的 Python 源文件。命令从同一快照生成源码镜像和数据库契约，检查镜像、契约和 Docker daemon 身份，再给每个消费者创建独立数据库。复用已有的 OCI 摘要时，使用 [TypeScript 本地运行说明](https://github.com/InKCre/impl-ts/blob/main/docs/40-deployment/development-runtime.md) 的候选镜像配置。
 
+浏览器运行打印 Core 回执路径。修订消费方或只重跑一个场景时，在同一 Docker daemon 用 `pnpm test:e2e:core --core-receipt <path> webext`，或者用 `pnpm contract:check --core-receipt <path>` 核对生成类型。手动开发时用 `pnpm dev --core-source ../impl-py` 打开连到所选 Python 工作树的独立 Web 会话。
+
 运行结束后记录实际镜像、Core 源码版本、数据库契约、消费者源码版本及旅程结果。启动失败时，先用 `docker context inspect --format '{{.Endpoints.docker.Host}}'` 检查本机 Docker context，并查看 `test-results/database/` 下的运行器诊断。浏览器失败证据在 `test-results/playwright/`。生产方镜像发布成功和消费者使用其他镜像通过，各自只证明各自运行的版本。
 
 ## Registry 到 Peer
