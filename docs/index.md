@@ -22,6 +22,7 @@
 - [Hub/Spoke ownership profile](../00-meta/submodule-profile.md)
 - [Shared-reference operations](../00-meta/submodule-operations.md)
 - [Shared-doc editing skill](../00-meta/skills/edit-svc-shared-docs/SKILL.md)
+- [InKCre 跨仓验收技能](../00-meta/skills/verify-inkcre/SKILL.md)
 
 `tasks/` is a Hub-local collaboration surface, not shared durable truth. SVC framework guidance is queried from the installed corpus and is intentionally absent from this repository.
 

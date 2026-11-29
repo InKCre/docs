@@ -1,0 +1,43 @@
+---
+name: verify-inkcre
+description: 验证 InKCre 文档站、Python Peer、Web、WebExt 和 Registry 的真实行为。修改跨仓契约、判断是否删除测试、验收候选构建或定位 CI 未执行的路径时使用。
+---
+
+# 验证 InKCre
+
+从受影响的入口写出用户动作、可观察结果和归属。用下表找到执行验证的仓库。仓库维护运行命令与环境配置，Hub 的 [Product TDD](../../../20-product-tdd/) 维护共享契约。测试选择遵循 [Verification and Test Policy](https://github.com/InKCre/.github/blob/main/TESTING.md)。
+
+| 行为 | 在哪里运行 | 通过时应看到 |
+| --- | --- | --- |
+| 文档站导航和静态产物 | `docs`：`pnpm --dir website install --frozen-lockfile`，再运行 `pnpm --dir website check` | 构建成功，导航目标有对应页面，站点产出 sitemap 和 robots |
+| Python Peer 的迁移、PostgREST、持久业务状态 | `impl-py`：[本地环境](https://github.com/InKCre/impl-py/blob/main/docs/40-deployment/development-environment.md) 的一次性数据库和 `pdm run test:database` | 目标用例实际执行。写入经独立读取方或重新打开后可见，拒绝发生在声明的边界 |
+| Web 经过 PostgREST 操作实际数据库 | `impl-ts`：`pnpm test:e2e:web` | 构建后的 Web 和选定 Core 启动，浏览器旅程实际执行 |
+| WebExt 采集、恢复及持久投递 | `impl-ts`：`pnpm test:e2e:webext` | Chromium 中加载扩展，实际采集结果通过共享数据库读取 |
+| Registry 迁移、发布、原生制品读取 | `ext-reg`：[本地开发](https://github.com/InKCre/ext-reg/blob/main/docs/40-deployment/local-development.md) 的一次性 PostgreSQL 和 `pnpm registry:check`。交付 wheel 时还需 `pnpm build` 后运行 `pnpm packages:check` | 一次性库中的发布和读取经过真实服务边界。安装证据来自构建的包和独立环境 |
+
+## 文档站体验
+
+在 `docs` 构建成功后运行 `pnpm --dir website preview --host 127.0.0.1 --port 4173`。打开终端给出的 loopback 地址，从首页导航进入 **Getting Started**，再从侧栏进入 **Find What You Saved**。检查地址、页面主标题和所修改的链接。验证结束后停止 preview 进程。Cloudflare 路由、索引响应头和部署身份用目标 PR 或正式发布的 Pages smoke 证明。
+
+## 指定 Python Core 候选
+
+Web 与 WebExt 的普通 CI 验收使用 `impl-ts` 声明准入的镜像。变更迁移、共享数据库协议或运行时能力时，还要将受影响消费者对准生产方报告的候选。先在 `impl-ts` 安装锁定依赖并运行 `pnpm exec playwright install chromium`。按 [TypeScript 本地运行说明](https://github.com/InKCre/impl-ts/blob/main/docs/40-deployment/development-runtime.md) 检查 Docker 或 SSH 提供方。验收入口会创建并清理自己的 Compose 项目和数据库。
+
+在 `impl-ts` 工作树记录 `git rev-parse HEAD`，把 `INKCRE_CORE_IMAGE` 设为可读取的 OCI 摘要，或同一 Docker daemon 中的完整本地镜像 ID。使用 [Python 产物说明](https://github.com/InKCre/impl-py/blob/main/docs/40-deployment/docker.md) 或发布工作流取得身份。根据受影响的消费者运行：
+
+```sh
+pnpm test:e2e:web
+pnpm test:e2e:webext
+```
+
+运行结束后记录实际镜像、Core 源码版本、数据库契约、消费者源码版本及旅程结果。若启动、认证或迁移失败，记录发生在哪个阶段。生产方镜像发布成功和消费者使用其他镜像通过，各自只证明各自运行的版本。
+
+## Registry 到 Peer
+
+涉及分发资格、安装或恢复时，使用 [共享发行与安装契约](../../../20-product-tdd/extension-release-and-installation.md) 的验收边界。在拥有目标 Registry 和 Peer 的隔离环境中，通过 Web 应用选择并启用确切分发。记录 Registry origin、确切 Release、制品身份和目标 Peer。观察目标 Peer 实际运行，重开或重启后再次查询。分别说明是 Registry 真实发布链、真实宿主安装链，还是两段都在同一次旅程中执行。
+
+## 审计已有测试
+
+先读完整用例、参数和断言，再追踪生产入口、调用方和其他验证。说明可信回归和会失败的独立观察。其余验证已经保护同一契约，或类型、构建与约束能直接保证它时，优先删除现有测试及无生产用途的接缝。序列化、迁移、持久化、传输和重启各自可能保护不同风险。断言必须由真正执行的生产逻辑触发。
+
+记录实际运行的命令、源码或产物标识、目标场景结果，以及未运行或跳过的原因。对修复或有争议的删改，优先复现一次原先漏报的错误，恢复后重跑拥有该契约的检查。复用 Playwright、CI 和仓库运行器生成的输出。提交最小的可复核证据，并去除凭据、用户数据及私有运行地址。

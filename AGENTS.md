@@ -37,6 +37,7 @@ This Hub owns **what** the product is and **why** (PRD), plus the cross-unit tec
 
 - Git and GitHub workflow: [Git and GitHub Governance](https://github.com/InKCre/.github/blob/main/GOVERNANCE.md) and [Contributing](https://github.com/InKCre/.github/blob/main/CONTRIBUTING.md)
 - Verification and test selection: [Verification and Test Policy](https://github.com/InKCre/.github/blob/main/TESTING.md); repository-local documents may only record justified local exceptions.
+- Cross-repository acceptance commands and evidence: [verify-inkcre](00-meta/skills/verify-inkcre/SKILL.md).
 
 <!-- svc:begin -->
 ## SVC
