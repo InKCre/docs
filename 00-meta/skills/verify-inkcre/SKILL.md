@@ -35,9 +35,11 @@ pnpm test:e2e:core ../impl-py
 
 运行结束后记录实际镜像、Core 源码版本、数据库契约、消费者源码版本及旅程结果。启动失败时，先用 `docker context inspect --format '{{.Endpoints.docker.Host}}'` 检查本机 Docker context，并查看 `test-results/database/` 下的运行器诊断。浏览器失败证据在 `test-results/playwright/`。生产方镜像发布成功和消费者使用其他镜像通过，各自只证明各自运行的版本。
 
-## Registry 到 Peer
+## Registry 到宿主
 
 在 `ext-reg` 工作树运行 `pdm run registry:verify-peer ../impl-py`，可验证候选 Registry、Toolkit 和 Python Runtime 的整条安装链。命令从两个工作树构建候选，在一次性 PostgreSQL 和 Moto 上发布确切 wheel，随后由真实 Python Peer 选择、重执行、启用并冷重启。对照输出中两端的镜像、源码版本、具体 Release 及 wheel 摘要。环境和入口由 [Registry 本地开发说明](https://github.com/InKCre/ext-reg/blob/main/docs/40-deployment/local-development.md) 维护。
+
+同一目录运行 `pdm run registry:verify-browser ../impl-ts ../impl-py` 验证 Web 的 Module Federation 交付。命令发布构建出的 GitHub 扩展。Chromium 经临时 Registry 获取确切 Release、manifest 和模块，再通过 Web Host 读取一次性数据库里的 GitHub 数据。远端 CI 在 **Registry checks** 选择 Registry 分支，并填写 Core 和浏览器的完整提交 SHA。
 
 涉及其他分发或宿主时，按 [共享发行与安装契约](../../../20-product-tdd/extension-release-and-installation.md) 确定目标环境、确切分发和运行后的独立观察。
 
