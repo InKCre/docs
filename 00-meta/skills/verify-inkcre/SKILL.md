@@ -21,7 +21,7 @@ description: 验证 InKCre 文档站、Python Peer、Web、WebExt 和 Registry �
 
 ## 指定 Python Core 候选
 
-Web 与 WebExt 的普通 CI 验收使用 `impl-ts` 声明准入的镜像。变更迁移、共享数据库协议或运行时能力时，还要将受影响消费者对准生产方报告的候选。先在 `impl-ts` 安装锁定依赖并运行 `pnpm exec playwright install chromium`。按 [TypeScript 本地运行说明](https://github.com/InKCre/impl-ts/blob/main/docs/40-deployment/development-runtime.md) 检查 Docker 或 SSH 提供方。验收入口会创建并清理自己的 Compose 项目和数据库。
+Web 与 WebExt 的普通 CI 验收使用 `impl-ts` 声明准入的镜像。变更触及消费者依赖的数据库结构、协议或运行时生命周期时，把受影响消费者对准生产方报告的候选。先在 `impl-ts` 安装锁定依赖并运行 `pnpm exec playwright install chromium`。按 [TypeScript 本地运行说明](https://github.com/InKCre/impl-ts/blob/main/docs/40-deployment/development-runtime.md) 检查 Docker 或 SSH 提供方。验收入口会创建并清理自己的 Compose 项目和数据库。
 
 在 `impl-ts` 工作树记录 `git rev-parse HEAD`，把 `INKCRE_CORE_IMAGE` 设为可读取的 OCI 摘要，或同一 Docker daemon 中的完整本地镜像 ID。使用 [Python 产物说明](https://github.com/InKCre/impl-py/blob/main/docs/40-deployment/docker.md) 或发布工作流取得身份。根据受影响的消费者运行：
 
@@ -30,7 +30,7 @@ pnpm test:e2e:web
 pnpm test:e2e:webext
 ```
 
-运行结束后记录实际镜像、Core 源码版本、数据库契约、消费者源码版本及旅程结果。若启动、认证或迁移失败，记录发生在哪个阶段。生产方镜像发布成功和消费者使用其他镜像通过，各自只证明各自运行的版本。
+运行结束后记录实际镜像、Core 源码版本、数据库契约、消费者源码版本及旅程结果。启动失败时，先用 `docker context inspect --format '{{.Endpoints.docker.Host}}'` 检查本机 Docker context，并查看 `test-results/database/` 下的运行器诊断。浏览器失败证据在 `test-results/playwright/`。生产方镜像发布成功和消费者使用其他镜像通过，各自只证明各自运行的版本。
 
 ## Registry 到 Peer
 
