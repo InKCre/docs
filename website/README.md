@@ -15,10 +15,10 @@ pnpm --dir website preview
 ```
 
 The `check` command verifies formatting and builds the production site. VitePress checks Markdown
-links, and the build verifies that local navigation and sidebar links resolve to rendered pages.
-The build generates `robots.txt` from the sitemap's canonical origin. The deployment workflows
-smoke-test the served routes, metadata, locale, sitemap, robots and indexing headers.
-Dependency advisories are checked separately:
+links, and the build verifies that local navigation and sidebar links resolve to rendered pages. The
+build generates `robots.txt` from the sitemap's canonical origin. The deployment workflows
+smoke-test the served routes, metadata, locale, sitemap, robots and indexing headers. Dependency
+advisories are checked separately:
 
 ```sh
 pnpm --dir website audit --audit-level high
