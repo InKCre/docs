@@ -38,17 +38,11 @@ This is not a promise of unrestricted database access or a complete API compatib
 
 ## Primary repositories
 
-| Repository                                                  | Role and development entry                                                                                                                                       |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`InKCre/docs`](https://github.com/InKCre/docs)             | Shared product and cross-unit documentation Hub; source of this website. Start with its [README](https://github.com/InKCre/docs#readme).                         |
-| [`InKCre/impl-py`](https://github.com/InKCre/impl-py)       | Python core runtime, migrations, and database lifecycle authority. Follow its [contributing guide](https://github.com/InKCre/impl-py/blob/main/CONTRIBUTING.md). |
-| [`InKCre/impl-ts`](https://github.com/InKCre/impl-ts)       | Web app, browser extension, and shared TypeScript SDK libraries. Start with its [README](https://github.com/InKCre/impl-ts#readme).                              |
-| [`InKCre/impl-swift`](https://github.com/InKCre/impl-swift) | Native Mac app and Swift Peer library. Its [README](https://github.com/InKCre/impl-swift#readme) describes the development build and release status.             |
-| [`InKCre/ext-reg`](https://github.com/InKCre/ext-reg)       | Extension Registry and publisher toolkit. Start with its [README](https://github.com/InKCre/ext-reg#readme).                                                     |
-| [`InKCre/ui`](https://github.com/InKCre/ui)                 | Design system, tokens, and shared Web UI packages. Start with its [README](https://github.com/InKCre/ui#readme).                                                 |
+Use the [contribution guide's repository map](/developer/contributing#choose-the-change-owner) to
+find the development entry for the part of InKCre you want to change.
 
-The [InKCre GitHub organization](https://github.com/InKCre) contains prototypes and historical
-repositories as well. They are not all equivalent contributor entry points.
+The [Kotlin CameraX sample](https://github.com/InKCre/impl-kotlin) and
+[early product docs](https://github.com/InKCre/inkcre-docu) are historical references.
 
 ## Check what you can use
 

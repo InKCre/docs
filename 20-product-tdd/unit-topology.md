@@ -16,8 +16,8 @@ Define cross-unit technical boundaries and ownership so changes do not leak resp
 
 ## Database Peer Topology
 
-- Applications delivered by `impl-py`, `impl-ts`, `impl-swift`, and future implementations may run as
-  peer nodes; frontend/backend hierarchy is not part of the durable topology.
+- Applications delivered by `impl-py`, `impl-ts`, `impl-rs`, and `impl-swift` can participate
+  as Peer nodes around the shared info-base.
 - Native PostgreSQL and PostgREST are transports over one admitted database protocol, not
   separate semantic authorities.
 - Every authenticated peer may operate the complete admitted protocol surface. Different
