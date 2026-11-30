@@ -12,7 +12,8 @@ own native Distribution and exact version. Only install code you trust with the 
 not change a working installation merely to match an example.
 
 If the release listing returns a service error, check the Registry URL selected in your deployment
-and retry when that service is available. A failed lookup does not tell you whether a release exists.
+and retry when that service is available. A failed lookup does not tell you whether a release
+exists.
 
 <InterfaceGuide>
 <template #web>
