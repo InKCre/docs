@@ -10,6 +10,7 @@
 | 写入和读取 B 站收藏、Twitter 归档、本地文件、主动采集材料时共用哪些信息？ | [B 站](../20-product-tdd/bilibili-archive-contract.md)，[Twitter](../20-product-tdd/twitter-archive-contract.md)，[本地文件](../20-product-tdd/local-files-contract.md)，[主动采集](../20-product-tdd/capture-contract.md) |
 | 如何检索、委派、观察与诊断？ | [语义检索与租约](../20-product-tdd/semantic-retrieval-and-peer-capabilities.md)，[特征与媒体](../20-product-tdd/feature-retrieval-and-media-interpretation.md)，[图导航](../20-product-tdd/graph-navigation-retrieval.md)，[跨 Peer 观测](../20-product-tdd/observability-contract.md) |
 | 产品主张的验收需要什么证据？ | [验证条件与参与实现](../20-product-tdd/claim-realization-matrix.md)，[安全边界](../20-product-tdd/security-boundary-model.md)，[跨实现合同总览](../20-product-tdd/cross-unit-contracts.md) |
+| 怎样验收跨仓候选或排查联调失败？ | [InKCre 跨仓验收技能](../00-meta/skills/verify-inkcre/SKILL.md) |
 
 ## 实现与交付
 

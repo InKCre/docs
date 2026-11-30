@@ -14,9 +14,11 @@ pnpm --dir website check
 pnpm --dir website preview
 ```
 
-The `check` command verifies formatting and builds the production site with VitePress's dead-link
-checks enabled. The deployment workflows also smoke-test the deployed URLs. Dependency advisories
-are checked separately:
+The `check` command verifies formatting and builds the production site. VitePress checks Markdown
+links, and the build verifies that local navigation and sidebar links resolve to rendered pages. The
+build generates `robots.txt` from the sitemap's canonical origin. The deployment workflows
+smoke-test the served routes, metadata, locale, sitemap, robots and indexing headers. Dependency
+advisories are checked separately:
 
 ```sh
 pnpm --dir website audit --audit-level high
