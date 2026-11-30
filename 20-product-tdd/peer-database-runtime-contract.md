@@ -62,6 +62,9 @@ reset must converge to the same result.
 checked-in identifiers and is not a production-data source. Artifact-owned catalogs are
 reconciled independently from development seed.
 
+`reset-dev` requires both an explicit destructive confirmation and a database-owned
+development identity. It refuses production, preview, and unknown databases.
+
 ## Peer Runtime Identity
 
 One Peer row keeps its stable identity and Human-owned display name separately from facts published
@@ -74,9 +77,6 @@ Registration may also refresh other runtime-owned facts such as the configuratio
 must not overwrite a display name that a person changed. Historical rows may have no application
 version; consumers keep them usable and present the version as unknown until that Peer registers
 again.
-
-`reset-dev` requires both an explicit destructive confirmation and a database-owned
-development identity. It refuses production, preview, and unknown databases.
 
 ## Readiness
 
