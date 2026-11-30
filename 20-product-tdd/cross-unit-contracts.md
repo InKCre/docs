@@ -6,8 +6,7 @@ Record durable data and behavior contracts that span more than one unit reposito
 
 ## Current Baseline
 
-- This file is initialized as a scaffold.
-- Add only contracts that cannot be safely inferred from one unit's code alone.
+按下面的业务交界查其合同。单一实现的命令、配置默认值和产物状态由实现仓库维护。
 
 ## Core 与 App 边界
 

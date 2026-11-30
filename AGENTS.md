@@ -6,7 +6,7 @@ The authoritative Hub for durable product truth shared across InKCre repositorie
 
 InKCre is a system of heterogeneous peers sharing one info-base. Peers differ in runtime capability, not in authority: no fixed frontend/backend hierarchy exists.
 
-This Hub owns **what** the product is and **why** (PRD), plus the cross-unit technical contracts that let peers interoperate safely (Product TDD). Spoke repositories consume this Hub through a git submodule at `docs/_shared/` and mount it read-only. Hub truth is always edited here first, then Spokes bump their submodule reference in a separate commit.
+This Hub owns product intent (PRD) and cross-unit interoperability contracts (Product TDD). Consumers with a `docs/_shared/` submodule read their pinned version. Other consumers can link here directly. [Shared-reference operations](00-meta/submodule-operations.md) govern publication and pointer changes.
 
 ## Repository Map
 

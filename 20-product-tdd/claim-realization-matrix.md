@@ -6,8 +6,7 @@ Map product claims to participating units and clarify each unit's technical resp
 
 ## Current Baseline
 
-- This file is initialized as a scaffold.
-- Populate rows only for claims already accepted in PRD and already linked to implementation units.
+每一行对应一项[已接受的产品主张](../10-prd/behavior/claims.md)。最后一栏描述需要哪种证据才能验证该主张。查询某个版本是否已通过，需查该实现的发行版本、对应运行记录或任务验收。
 
 | Product claim | Reference realization | Participating units | Evidence boundary |
 | --- | --- | --- | --- |
