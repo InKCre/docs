@@ -6,8 +6,7 @@ Record durable ownership of authoritative state across units and distinguish it 
 
 ## Current Baseline
 
-- This file is initialized as a scaffold.
-- Populate only cross-unit state authority that is stable and expensive to rediscover.
+数据库、扩展和信息图的持久状态各有归属。运行中的 Peer 报告自身能力和执行结果；离线后，已持久化的业务与信息仍归原有 owner。
 
 ## Shared Database Authority
 
@@ -25,12 +24,8 @@ Record durable ownership of authoritative state across units and distinguish it 
 
 ## Extension Installation Authority
 
-- Extension installation state is authoritative at the deployment level.
-- One deployment must not carry multiple installed records for the same extension ID.
-- Installation state is distinct from a Peer’s local execution permissions and from current runtime activity.
-- Validated extension configuration is deployment-scoped durable state. External protocol
-  profiles or credentials projected from that configuration do not create an InKCre User or
-  tenant authority.
+- One deployment owns an Extension's identity, configuration and business state. Each participating Peer selects its native Distribution, exact release and enablement intent. An operator checks that host's reported runtime status to learn what actually loaded. The [release and installation contract](extension-release-and-installation.md) defines both scopes and removal behavior.
+- Credentials projected from shared configuration belong to the external protocol. They confer no InKCre tenant identity.
 
 ## Info-Base Graph Authority
 

@@ -4,12 +4,12 @@
 
 This document defines the operating protocol for Spoke repositories that mount this Hub repo at `docs/_shared/`.
 
-SVC supplies the upstream multi-repo contract through its packaged corpus. This file owns only the InKCre-specific git-submodule workflow.
+Use the [ownership profile](submodule-profile.md) to decide which repository owns a change. The steps here apply to a consumer that has a `docs/_shared/` gitlink.
 
 ## SOP: Shared Doc Update
 
 1. Capture the local pressure in the active Spoke task packet.
-2. Make shared doc changes in `InKCre/docs` and push first.
+2. Merge the Hub change through its normal pull request and take the resulting published commit from `origin/main`.
 3. In the Spoke repository, run `git submodule update --init --recursive docs/_shared`.
 4. Move the shared ref to the required Hub commit.
 5. Validate path boundaries and pointer reachability.

@@ -16,7 +16,9 @@ ChatGPT → OpenAI Secure MCP Tunnel → your running tunnel-client → InKCre M
 ```
 
 The tunnel client must be able to reach Core. It can run on your computer or another machine you
-operate; it does not have to run beside Core. Keep it running whenever ChatGPT needs the connection.
+operate. Keep it running whenever ChatGPT needs the connection. If you deployed on Heroku, the
+[optional Core deployment integration](/self-hosted/heroku-neon#optional-chatgpt-connection) can run
+it in the same dyno.
 
 ## Before you start
 
@@ -149,8 +151,9 @@ reachable too, including when hosted on a sleeping plan.
    connection `InKCre`. Under **Connection**, choose **Tunnel** and select your tunnel or enter its
    ID.
 3. Create the connection and review its discovered tools. If your interface offers **Scan Tools**,
-   run it. Expect InKCre tools such as `inkcre_recall` and `inkcre_read_blocks`, not the tunnel
-   client's embedded demo tools. Do not paste the InKCre JWT secret into ChatGPT.
+   run it. Check that the listed tools match the MCP Sink documentation for the Core version you
+   deployed. After a Core upgrade, refresh the connection and verify retrieval again. Keep the
+   InKCre JWT secret in your local setup.
 4. Start a new chat using **Try in chat**, or select InKCre in the message's tools menu.
 
 These steps follow OpenAI's

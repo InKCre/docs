@@ -103,6 +103,7 @@ business facade
 - Discovery exposes support and Peer liveness. Readiness is internal to the business service
   and never becomes advertisement metadata. Lease evaluation uses database time; the lease
   owner chooses its TTL because always-on and scale-to-zero deployments differ.
+- Idle renewal is a host policy. A host that can suspend renewal lets the lease expire during inactivity. Expiry removes the Peer from eligible delegation targets. It cannot wake a sleeping host or prove the process stopped. Check the running App's policy before counting on idle suspension.
 - The generic Peer manager keeps capability payloads opaque. A business owner maps its typed
   request/result to a protocol payload and exposes a matching inbound that invokes an
   explicitly non-delegating local path.

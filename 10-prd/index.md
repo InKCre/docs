@@ -10,25 +10,25 @@ This package records shared product truth for InKCre: product purpose, observabl
 
 ## Files
 
-- glossary: `glossary.md`
+- glossary: [InKCre Product Glossary](glossary.md)
 - drivers:
-  - `_drivers/market-and-user-pressures.md`
-  - `_drivers/business-and-service-objectives.md`
-  - `_drivers/hard-constraints.md`
-  - `_drivers/operational-realities.md`
+  - [Market And User Pressures](_drivers/market-and-user-pressures.md)
+  - [Business And Service Objectives](_drivers/business-and-service-objectives.md)
+  - [Hard Constraints](_drivers/hard-constraints.md)
+  - [Operational Realities](_drivers/operational-realities.md)
 - behavior:
-  - `behavior/claims.md`
-  - `behavior/capabilities.md`
-  - `behavior/workflows.md`
-  - `behavior/rules-and-invariants.md`
-  - `behavior/scope.md`
-  - `behavior/observability.md`
+  - [Product Claims](behavior/claims.md)
+  - [Capabilities](behavior/capabilities.md)
+  - [Workflows](behavior/workflows.md)
+  - [Rules And Invariants](behavior/rules-and-invariants.md)
+  - [Scope](behavior/scope.md)
+  - [理解运行与诊断问题](behavior/observability.md)
 - domain structure:
-  - `domain-structure/derived-boundaries.md`
-  - `domain-structure/cross-domain-interactions.md`
+  - [Derived Boundaries](domain-structure/derived-boundaries.md)
+  - [Cross-Domain Interactions](domain-structure/cross-domain-interactions.md)
 
 ## Guardrails
 
 - product truth stays here; implementation mechanics stay out
-- business vocabulary lives in `glossary.md`
+- business vocabulary lives in [InKCre Product Glossary](glossary.md)
 - derived boundaries must not push new obligations upstream into drivers or behavior

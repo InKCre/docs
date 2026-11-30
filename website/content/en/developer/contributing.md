@@ -35,6 +35,8 @@ Report suspected vulnerabilities privately through that repository's `SECURITY.m
 | Hub/Spoke shared-document workflow              | [`InKCre/docs`](https://github.com/InKCre/docs) → [`00-meta/**`](https://github.com/InKCre/docs/tree/main/00-meta)               |
 | Core runtime, migrations, or database lifecycle | [`InKCre/impl-py`](https://github.com/InKCre/impl-py)                                                                            |
 | Web app or browser extension                    | [`InKCre/impl-ts`](https://github.com/InKCre/impl-ts)                                                                            |
+| Native Mac app or Swift Peer library            | [`InKCre/impl-swift`](https://github.com/InKCre/impl-swift#readme)                                                               |
+| Extension Registry service or publisher toolkit | [`InKCre/ext-reg`](https://github.com/InKCre/ext-reg#readme)                                                                     |
 | Design tokens or shared UI                      | [`InKCre/ui`](https://github.com/InKCre/ui)                                                                                      |
 | Public website content or presentation          | [`InKCre/docs`](https://github.com/InKCre/docs) → [`website/**`](https://github.com/InKCre/docs/tree/main/website)               |
 

@@ -38,15 +38,34 @@ This is not a promise of unrestricted database access or a complete API compatib
 
 ## Primary repositories
 
-| Repository                                            | Role and development entry                                                                                                                                       |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`InKCre/docs`](https://github.com/InKCre/docs)       | Shared product and cross-unit documentation Hub; source of this website. Start with its [README](https://github.com/InKCre/docs#readme).                         |
-| [`InKCre/impl-py`](https://github.com/InKCre/impl-py) | Python core runtime, migrations, and database lifecycle authority. Follow its [contributing guide](https://github.com/InKCre/impl-py/blob/main/CONTRIBUTING.md). |
-| [`InKCre/impl-ts`](https://github.com/InKCre/impl-ts) | Web app, browser extension, and shared TypeScript SDK libraries. Start with its [README](https://github.com/InKCre/impl-ts#readme).                              |
-| [`InKCre/ui`](https://github.com/InKCre/ui)           | Design system, tokens, and shared Web UI packages. Start with its [README](https://github.com/InKCre/ui#readme).                                                 |
+| Repository                                                  | Role and development entry                                                                                                                                       |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`InKCre/docs`](https://github.com/InKCre/docs)             | Shared product and cross-unit documentation Hub; source of this website. Start with its [README](https://github.com/InKCre/docs#readme).                         |
+| [`InKCre/impl-py`](https://github.com/InKCre/impl-py)       | Python core runtime, migrations, and database lifecycle authority. Follow its [contributing guide](https://github.com/InKCre/impl-py/blob/main/CONTRIBUTING.md). |
+| [`InKCre/impl-ts`](https://github.com/InKCre/impl-ts)       | Web app, browser extension, and shared TypeScript SDK libraries. Start with its [README](https://github.com/InKCre/impl-ts#readme).                              |
+| [`InKCre/impl-swift`](https://github.com/InKCre/impl-swift) | Native Mac app and Swift Peer library. Its [README](https://github.com/InKCre/impl-swift#readme) describes the development build and release status.             |
+| [`InKCre/ext-reg`](https://github.com/InKCre/ext-reg)       | Extension Registry and publisher toolkit. Start with its [README](https://github.com/InKCre/ext-reg#readme).                                                     |
+| [`InKCre/ui`](https://github.com/InKCre/ui)                 | Design system, tokens, and shared Web UI packages. Start with its [README](https://github.com/InKCre/ui#readme).                                                 |
 
 The [InKCre GitHub organization](https://github.com/InKCre) contains prototypes and historical
 repositories as well. They are not all equivalent contributor entry points.
+
+## Check what you can use
+
+- **What behavior do Peers have to agree on?** Start with [Architecture](/developer/architecture)
+  and its canonical contracts.
+- **What has shipped?** Match the installed application or service version to its release and
+  runtime documentation. The default branch shows integrated source. A pull request preview shows a
+  candidate. For the hosted Web app, use the
+  [Web delivery guide](https://github.com/InKCre/impl-ts/blob/main/docs/40-deployment/web-delivery.md)
+  to distinguish the preview from production.
+- **Can this Peer run this Extension?** Check the exact native release in the
+  [Registry](https://registry.inkcre.dev) against the target Host's supported SDK range, then
+  confirm activation on that Peer. Use the producer's documentation for app-bundled Distributions.
+- **Has this workflow been verified?** Use the owning repository's delivery and verification
+  evidence for the relevant revision and environment. For a deployed integration, follow its
+  user-facing checkpoint, such as retrieving a known item through the
+  [MCP Sink](/guide/sinks/chatgpt#_5-verify-a-real-retrieval).
 
 ## Canonical foundations
 

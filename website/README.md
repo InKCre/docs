@@ -14,9 +14,9 @@ pnpm --dir website check
 pnpm --dir website preview
 ```
 
-The deterministic `check` command verifies formatting, builds the production site with VitePress's
-dead-link checks enabled, and checks the generated route, metadata, locale, source-link, and sitemap
-contract. Dependency advisories remain a separate, network-dependent check:
+The `check` command verifies formatting and builds the production site with VitePress's dead-link
+checks enabled. The deployment workflows also smoke-test the deployed URLs. Dependency advisories
+are checked separately:
 
 ```sh
 pnpm --dir website audit --audit-level high
@@ -96,8 +96,13 @@ are resolved from the rewritten route, not the source file location.
   comparison, not to fit prose into columns. Bold names visible in the interface; use code style for
   literal values, identifiers, and commands.
 - Review a changed page with its navigation entry and exit. Render at least one representative
-  procedure in desktop light mode and at narrow width; confirm that hidden interface variants,
-  lists, code, tables, screenshots, and links remain understandable.
+  procedure in desktop light mode and at narrow width. Check interface variants, lists, code,
+  tables, screenshots, and links in context.
+- When asking for visual review, open the exact preview URL first and confirm the changed content is
+  visible. Share the URL with the revision reviewed. For an interactive story, exercise the
+  transitions in order and in reverse and inspect the key frames with real, shareable examples. The
+  website build covers routes and generated output. A successful preview deploy covers delivery.
+  Verify the actual reading or interaction path in the rendered preview.
 - User procedures default to the Web app. Use the shared `InterfaceGuide` component with `#web` and
   `#cli` slots for alternate steps on the same route; CLI instructions primarily serve Agents. The
   choice survives client-side navigation, not a full reload. Without JavaScript, both sections

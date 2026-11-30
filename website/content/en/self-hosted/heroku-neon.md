@@ -35,9 +35,12 @@ while Heroku runs two apps: Core and PostgREST.
 | Variable | `NEON_PROJECT_ID`             | Your Neon project ID.                                                              |
 | Variable | `HEROKU_APP_PREFIX`           | A unique lowercase app prefix, such as `alex-inkcre`, between 3 and 18 characters. |
 
-4. Open **Actions → Deploy self-hosted InKCre to Heroku → Run workflow**, select your fork's `main`
-   branch, and wait for the run to succeed.
-5. Save the Core URL, PostgREST URL, and Core Peer ID from its summary, then continue to
+4. Confirm that the selected Neon branch is the intended empty target. If updating an existing
+   instance, follow the recovery and upgrade procedure in the Core guide linked below, stop all
+   writers, and back up the database before proceeding.
+5. Open **Actions → Deploy self-hosted InKCre to Heroku → Run workflow**, select your fork's `main`
+   branch, set `database_change_confirmed`, and wait for the run to succeed.
+6. Save the Core URL, PostgREST URL, and Core Peer ID from its summary, then continue to
    [Connect the Web App](/guide/connect). After saving the connection, find Core in **Peers**. If it
    is offline, start it from Heroku and refresh; an Eco dyno may take time to start.
 
@@ -52,5 +55,14 @@ deployment procedure and recovery details live in the
 limited personal login. Do not paste it into an online JWT generator, an issue, a chat, or your
 public fork. This deployment is for one user; do not share it as a multi-user service. Start with
 your own information and trusted devices.
+
+## Optional ChatGPT connection
+
+After the instance works, [connect ChatGPT through MCP](/guide/sinks/chatgpt) and test that it
+retrieves a known item. The
+[Heroku tunnel integration](https://github.com/InKCre/impl-py/blob/main/docs/40-deployment/heroku-neon-self-host.md#optional-chatgpt-connection)
+can run the tunnel client alongside Core. It uses the same Eco dyno, so the connection also sleeps
+with Core. Deployment checks cover tunnel readiness and Sink authentication. The known-item test
+checks the separate ChatGPT authorization and retrieval path.
 
 Next: [Connect the Web App](/guide/connect).
