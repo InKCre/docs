@@ -163,10 +163,12 @@ external API uses one of those words.
   URL or graph identity changes.
 - A source-time watermark may reduce duplicate admission when exact identity is unavailable,
   but it is not identity, reconciliation, or a correctness proof.
-- A Source may own one optional graph-anchor Block. The Source row remains authority for
-  operational configuration; the Block is a lazy, resolver-readable projection and Relation
-  endpoint for provenance. Sources do not retain a collected-item ledger when graph identity
-  can locate already collected facts; cursors and validators remain valid source state.
+- Creating a Source also creates its unique `core.source.v1` anchor in the same persistence
+  transaction. The Source row owns operational configuration and the current anchor binding.
+  The Block is a readable projection and can be a Relation endpoint where the domain needs one.
+  Source deletion preserves existing Blocks and Relations. Historical anchors without a live
+  binding remain readable. Sources use existing graph identity for collected facts and keep
+  source-scoped cursors and validators as operational state.
 - A Source may select one writable Storage. The selected type must advertise writable
   capability at the persisted boundary. Deployment-default writable Storage and the always
   available PostgreSQL binary fallback complete source byte-placement policy without making
@@ -196,6 +198,20 @@ external API uses one of those words.
   dependency/obscurity, and maintenance cost. Stop after a weaker explicit mechanism removes
   the important loss; theoretical completeness alone does not justify a stronger identity or
   synchronization subsystem.
+
+## Source-Native Retrieval
+
+- A Source extension may declare a bounded native retrieval capability with typed input.
+  `core.source.v1` exposes this capability on a live anchor and uses the Source row binding
+  to select the implementation. The caller explicitly names the anchor through an admitted
+  entrance. The Source owns its native access scope, provider semantics and credentials.
+- Source retrieval returns bounded, live previews with native locators and coverage.
+  Existing Block references require evidence of exact correspondence. Search leaves the
+  shared graph, collection state, indexes and source-native state untouched. Discovering
+  capabilities or reading an anchor does not execute native retrieval.
+- Adding a searchable Source uses the same host capability contract without a per-Source Core
+  change. When execution is on another Peer, delegation uses a shared capability path and
+  the execution Peer enforces the Source's own access context.
 
 ## Info-Base Navigation And Solved Content
 

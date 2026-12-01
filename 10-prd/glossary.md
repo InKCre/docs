@@ -32,8 +32,8 @@
 
 ## source
 
-- canonical business meaning: an origin-facing capability or integration surface that gathers information from an external system or compatible client.
-- user-visible or business lifecycle language: the collection-facing side of the product.
+- canonical business meaning: an origin-facing integration that collects information from an external system or compatible client and may provide native retrieval.
+- user-visible or business lifecycle language: a configured origin, represented by a Source anchor in the info-base.
 - notes on ambiguity with framework terms: this is a product capability, not a package or module name.
 
 ## sink
