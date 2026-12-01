@@ -6,8 +6,7 @@ Define cross-unit technical boundaries and ownership so changes do not leak resp
 
 ## Current Baseline
 
-- This file is initialized as a scaffold.
-- Add stable cross-unit boundaries only after they are confirmed by at least one real integration change.
+同一部署的 Peer 共享数据库协议，各自按实际具备的能力执行。核对某个平台已经交付的能力时，查该实现仓库的默认分支、发行产物和对应版本。
 
 ## Core 与 App
 
@@ -17,8 +16,8 @@ Define cross-unit technical boundaries and ownership so changes do not leak resp
 
 ## Database Peer Topology
 
-- Applications delivered by `impl-py`, `impl-ts`, `impl-swift`, and future implementations may run as
-  peer nodes; frontend/backend hierarchy is not part of the durable topology.
+- Applications delivered by `impl-py`, `impl-ts`, `impl-rs`, and `impl-swift` can participate
+  as Peer nodes around the shared info-base.
 - Native PostgreSQL and PostgREST are transports over one admitted database protocol, not
   separate semantic authorities.
 - Every authenticated peer may operate the complete admitted protocol surface. Different

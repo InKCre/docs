@@ -6,7 +6,7 @@ The authoritative Hub for durable product truth shared across InKCre repositorie
 
 InKCre is a system of heterogeneous peers sharing one info-base. Peers differ in runtime capability, not in authority: no fixed frontend/backend hierarchy exists.
 
-This Hub owns **what** the product is and **why** (PRD), plus the cross-unit technical contracts that let peers interoperate safely (Product TDD). Spoke repositories consume this Hub through a git submodule at `docs/_shared/` and mount it read-only. Hub truth is always edited here first, then Spokes bump their submodule reference in a separate commit.
+This Hub owns product intent (PRD) and cross-unit interoperability contracts (Product TDD). Consumers with a `docs/_shared/` submodule read their pinned version. Other consumers can link here directly. [Shared-reference operations](00-meta/submodule-operations.md) govern publication and pointer changes.
 
 ## Repository Map
 
@@ -31,12 +31,13 @@ This Hub owns **what** the product is and **why** (PRD), plus the cross-unit tec
 - Read `10-prd/` for product claims and `20-product-tdd/` for cross-unit contracts; do not put Spoke-local architecture or runtime mechanics in either.
 - Edit and publish Hub truth before updating any Spoke `docs/_shared` reference.
 - Keep Hub edits, Spoke reference bumps, and Spoke-local changes in separate commits.
-- Task retention: keep packets while work is active; completed packets may be deleted without an archive or deletion-time promotion review.
+- Task retention follows the installed SVC workflow and the [task workspace guide](tasks/README.md).
 
 ## Governance And Workflow
 
 - Git and GitHub workflow: [Git and GitHub Governance](https://github.com/InKCre/.github/blob/main/GOVERNANCE.md) and [Contributing](https://github.com/InKCre/.github/blob/main/CONTRIBUTING.md)
 - Verification and test selection: [Verification and Test Policy](https://github.com/InKCre/.github/blob/main/TESTING.md); repository-local documents may only record justified local exceptions.
+- Cross-repository acceptance commands and evidence: [verify-inkcre](00-meta/skills/verify-inkcre/SKILL.md).
 
 <!-- svc:begin -->
 ## SVC

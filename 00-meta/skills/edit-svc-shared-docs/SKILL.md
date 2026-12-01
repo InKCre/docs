@@ -21,7 +21,7 @@ Keep shared docs and Spoke-local docs separated:
 - Spoke-local docs: outside `docs/_shared/` (for example `docs/30-unit-tdd/`, `docs/40-deployment/`, and local `AGENTS.md`)
 - Hub-local volatile work: `InKCre/docs/tasks/`
 
-SVC framework guidance is not stored in this Hub. Use the installed `svc` CLI to read `sections/extensions/multi-repo.md` when the upstream contract is needed.
+Use the installed SVC Skills for collaboration guidance. The [Hub ownership profile](../../submodule-profile.md) defines which paths a Spoke consumes.
 
 For full command forms, read [references/commands.md](references/commands.md).
 
@@ -50,8 +50,8 @@ Apply this when the task changes shared PRD, alignment, product-tdd, framework, 
 
 1. Work in `InKCre/docs`.
 2. Edit files under `00-meta`, `10-prd`, `15-alignment`, `20-product-tdd`, or `00-meta/skills/edit-svc-shared-docs`.
-3. Commit and push Hub changes.
-4. Capture the Hub commit hash for the Spoke ref bump.
+3. Publish the Hub change through its normal pull request into `main`.
+4. Capture the resulting `origin/main` commit for the Spoke ref bump.
 
 ## Workflow C: Bump Spoke Shared Ref
 

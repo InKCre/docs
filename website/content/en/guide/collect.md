@@ -22,12 +22,14 @@ You need a [connected interface](/guide/connect) and a configured Source.
 5. If creation could not be confirmed, check the Jobs list before submitting again. A timeout does
    not prove the first request did nothing.
 
-![A finished RSS collection Job with its Source, timestamps, state, and diagnostics](/images/web/collection-job.png)
+![A finished RSS collection Job with its Source, timestamps, and state beside an empty Logs panel](/images/web/collection-job.png)
 
-_A finished Job is the place to verify what the collector actually did._
+_Job Details shows the recorded status and state even when the Logs panel is empty._
 
-The Source ID persists across runs; each run has its own Job ID. A successful empty collection can
-be normal. Do not repeatedly create Jobs to work around a provider error.
+The Source ID persists across runs. Each run has its own Job ID and a status recorded in the
+info-base. If **Logs** shows no records for an older Job, open diagnostics by Job ID and inspect the
+time range and filters. Diagnostics also depend on which backend is queried and what it retained.
+Use Job Details to confirm the recorded status. A finished Job can report an empty collection.
 
 Next: [index and search](/guide/search).
 

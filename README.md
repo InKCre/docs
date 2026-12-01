@@ -1,8 +1,6 @@
 # InKCre Shared Product Docs
 
-The canonical product truth Hub for InKCre — shared PRD, cross-unit product TDD, and the source of [inkcre.dev](https://inkcre.dev).
-
-`docs` 是 InKCre 的产品真相 Hub——维护跨仓库共享的 PRD、产品 TDD，以及 [inkcre.dev](https://inkcre.dev) 网站的内容源。
+首次使用 InKCre，从[用户指南](https://inkcre.dev/getting-started)开始。查产品意图和跨实现合同，从[文档索引](docs/index.md)按问题进入；它也列出实现、发布及运行事实应去哪个仓库核实。
 
 ## Repository shape
 
@@ -14,10 +12,10 @@ The canonical product truth Hub for InKCre — shared PRD, cross-unit product TD
 
 ## How Spokes consume this Hub
 
-Spoke repositories consume a published Hub commit through a read-only `docs/_shared/` git submodule. Hub content must be committed and pushed before a Spoke records the reference; Hub edits and Spoke reference bumps stay in separate commits.
+采用子模块的仓库从只读的 `docs/_shared/` 查阅锁定版本。没有挂载的实现可直接查此 Hub。共享修改和下游升级的次序见[共享引用操作](00-meta/submodule-operations.md)。
 
 ## Documentation
 
 - [Agent operating guide](AGENTS.md)
 - [Documentation index](docs/index.md)
-- SVC adoption state: [`svc.json`](svc.json) — verify with `svc status --json`
+- [本仓 SVC 配置](svc.json)，用 `svc status . --json` 对照本机 CLI 检查。

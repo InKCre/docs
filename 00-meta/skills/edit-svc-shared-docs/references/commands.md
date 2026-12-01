@@ -4,10 +4,12 @@
 
 ```bash
 git -C /path/to/InKCre/docs status
-git -C /path/to/InKCre/docs add .
+git -C /path/to/InKCre/docs add -- <changed-document-paths>
 git -C /path/to/InKCre/docs commit -m "docs(scope): summary"
 git -C /path/to/InKCre/docs push origin <branch>
 ```
+
+Open a pull request to the Hub's `main`. After it merges, use the resulting commit on `origin/main` as `<hub-commit>` below. A squash merge gives the published change a new commit ID.
 
 ## Spoke Repo Shared Ref Bump
 
@@ -20,7 +22,7 @@ git -C /path/to/spoke-repo/docs/_shared checkout <hub-commit>
 Then validate:
 
 ```bash
-<skill-root>/scripts/check-submodule.sh   --repo-root /path/to/spoke-repo --mode pre-commit
+<skill-root>/scripts/check-submodule.sh --repo-root /path/to/spoke-repo --mode pre-commit
 ```
 
 The canonical `<skill-root>` is:

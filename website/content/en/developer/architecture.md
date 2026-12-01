@@ -58,9 +58,9 @@ defines principals, protocol admission, lifecycle, readiness, and JWT claims.
 
 ## Peer runtimes, not frontend and backend tiers
 
-`impl-py`, `impl-ts`, and compatible future runtimes participate as Peers around the same info-base.
-`impl-py` owns migrations and the executable database lifecycle contract, but it is not a central
-owner of every request path or product behavior.
+The Python, TypeScript, Rust, and macOS implementations participate as Peers around the same
+info-base. `impl-py` owns migrations and the executable database lifecycle contract, but it is not a
+central owner of every request path or product behavior.
 
 The Web app demonstrates this topology: database operations use PostgREST, while runtime-owned
 capabilities may use native HTTP surfaces advertised by an online Peer. The durable boundary is the
@@ -80,6 +80,15 @@ Read the canonical
 [state authority](https://github.com/InKCre/docs/blob/main/20-product-tdd/system-state-and-authority.md)
 for the cross-unit contract.
 
+## Core libraries and applications
+
+Core is the reusable library for supported protocol and domain operations. Apps choose their
+deployment and credentials, manage runtime resources, and provide their interface. A running app can
+host a Peer. The shared
+[Core and App boundary](https://github.com/InKCre/docs/blob/main/20-product-tdd/core-app-boundary.md)
+defines the target design for all languages. Consult the implementation repository for the APIs it
+ships and which operations it can execute.
+
 ## Ecosystem surfaces {#ecosystem-surfaces}
 
 ### Database Peers
@@ -90,16 +99,16 @@ provider internals remain outside that surface.
 
 ### Extensions
 
-An Extension packages one or more capabilities for a compatible Host. A deployment installs one
-exact version; each Peer records whether it should enable that Extension. For normal operation,
-**online Peer + enabled intent** means the Host is expected to run it best-effort. There is no
-second durable `running` flag for users to maintain. Runtime errors and capability observations can
-still show that expected activation failed.
+An Extension packages one or more capabilities for a compatible Host. Each Peer selects an exact
+release of a native Distribution and records whether it should enable that Extension. An online Peer
+with enabled intent is expected to activate the selected Distribution. Check the advertised
+capability or runtime diagnostics to confirm it started.
 
-Core supports Python wheels with explicit Host compatibility. A release may also contain a browser
-distribution for Web app setup or rendering. The
-[Source Extension tutorial](/developer/ecosystem/source-extension) covers the current Core Host SDK
-`0.3.x` path; those programming interfaces still import Core modules and are not a standalone,
+The Python Host supports wheels. The Web app can use a separate Module Federation Distribution for
+setup or rendering. Each Distribution has its own release versions and Host requirements. See the
+[Extension release and installation contract](https://github.com/InKCre/docs/blob/main/20-product-tdd/extension-release-and-installation.md).
+The [Source Extension tutorial](/developer/ecosystem/source-extension) covers the current Core Host
+SDK `0.3.x` path; those programming interfaces still import Core modules and are not a standalone,
 permanently stable Source SDK.
 
 ### Native HTTP and sinks

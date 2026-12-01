@@ -34,8 +34,12 @@ Report suspected vulnerabilities privately through that repository's `SECURITY.m
 | Cross-unit state, topology, or interoperability | [`InKCre/docs`](https://github.com/InKCre/docs) → [`20-product-tdd/**`](https://github.com/InKCre/docs/tree/main/20-product-tdd) |
 | Hub/Spoke shared-document workflow              | [`InKCre/docs`](https://github.com/InKCre/docs) → [`00-meta/**`](https://github.com/InKCre/docs/tree/main/00-meta)               |
 | Core runtime, migrations, or database lifecycle | [`InKCre/impl-py`](https://github.com/InKCre/impl-py)                                                                            |
+| Rust core SDK or HTTP Peer                      | [`InKCre/impl-rs`](https://github.com/InKCre/impl-rs/blob/main/CONTRIBUTING.md)                                                  |
 | Web app or browser extension                    | [`InKCre/impl-ts`](https://github.com/InKCre/impl-ts)                                                                            |
+| Native Mac app or Swift Peer library            | [`InKCre/impl-swift`](https://github.com/InKCre/impl-swift#readme)                                                               |
+| Extension Registry service or publisher toolkit | [`InKCre/ext-reg`](https://github.com/InKCre/ext-reg#readme)                                                                     |
 | Design tokens or shared UI                      | [`InKCre/ui`](https://github.com/InKCre/ui)                                                                                      |
+| Shared Agent asset catalog                      | [`InKCre/agent-skills`](https://github.com/InKCre/agent-skills#readme)                                                           |
 | Public website content or presentation          | [`InKCre/docs`](https://github.com/InKCre/docs) → [`website/**`](https://github.com/InKCre/docs/tree/main/website)               |
 
 If a change spans repositories, separate the shared contract from each repository's implementation

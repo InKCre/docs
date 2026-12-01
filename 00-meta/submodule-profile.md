@@ -7,8 +7,8 @@ This file defines how Spoke repositories consume shared durable docs from the Hu
 ## Source Of Truth
 
 - Shared durable docs are authored in this repository.
-- Spoke repositories consume them through a git submodule mount at `docs/_shared/`.
-- SVC framework guidance is not copied into this Hub. Each repository adopts the released CLI independently and queries its packaged corpus.
+- A repository with a `docs/_shared/` gitlink consumes its pinned Hub revision. Other implementations can reference the published Hub directly. Check the consuming repository’s Git tree for its actual integration.
+- SVC framework guidance is not copied into this Hub. Each repository owns its CLI configuration and uses its installed SVC Skills.
 
 ## Exported Durable Paths
 
@@ -21,7 +21,6 @@ This file defines how Spoke repositories consume shared durable docs from the Hu
 
 - `tasks/**`
 - `svc.json`
-- `.agents/skills/svc/**`
 - `AGENTS.md`
 - `docs/index.md`
 - any path outside the exported allowlist above
