@@ -114,6 +114,10 @@ query ---------------------------------------------------------> ranked existing
   textual query plus a result bound and returns the V1 lexical result. The business facade
   executes locally when available or delegates through the shared Peer contract; a provider
   inbound always calls a non-delegating local path.
+- A retrieval entrance may additionally dispatch the same text to explicitly selected Source
+  anchors that advertise text retrieval. Source-local order, coverage and failures are
+  preserved. This composition uses the Source-native retrieval contract and the existing
+  info-base lexical capability for their respective ranges.
 - `route_to_peer` / `routeToPeer` remains caller-local routing policy and does not enter the
   capability payload.
 - `InfoBaseListView` is the first list navigation host for retrieval results. Selecting a

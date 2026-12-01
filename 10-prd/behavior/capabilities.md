@@ -15,6 +15,12 @@
 - related claim(s): expose info-base information for retrieval and downstream use
 - non-goal: application indexes, embeddings, and projections do not take over source or info-base authority
 
+## 能力：检索来源仍可访问的资料
+
+- 新建 Source 在 info-base 中有可发现的锚点。通过同一个锚点可沿图阅读已收录资料，也可显式使用该来源提供的检索能力。
+- 来源检索可命中尚未收录的资料。结果带来源和原生定位，可以在来源提供精确证据时链接已有 Block。
+- 词法检索默认查 info-base。调用者可以显式选择支持文本检索的来源，也可以同时查 info-base 和选定来源。
+
 ## Capability: Semantic retrieval
 
 - related claim(s): expose info-base information for retrieval and downstream use; retrieve semantically related info-base entities
