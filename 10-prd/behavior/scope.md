@@ -6,6 +6,7 @@
 - low-friction memo-like capture through bounded compatible backends or collectors
 - organization of information already in the info-base when it improves later use
 - feature, semantic, and graph-navigation retrieval, with indexing and embedding as application support
+- explicit retrieval of accessible source-native items through Source anchors
 - extension-based capability addition for source, resolver, storage, sink, or bounded protocol behavior
 - multi-runtime participation around the same shared info-base
 
