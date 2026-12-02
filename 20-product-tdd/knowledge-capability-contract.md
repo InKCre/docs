@@ -165,10 +165,11 @@ external API uses one of those words.
   but it is not identity, reconciliation, or a correctness proof.
 - Creating a Source also creates its unique `core.source.v1` anchor in the same persistence
   transaction. The Source row owns operational configuration and the current anchor binding.
-  The Block is a readable projection and can be a Relation endpoint where the domain needs one.
-  Source deletion preserves existing Blocks and Relations. Historical anchors without a live
-  binding remain readable. Sources use existing graph identity for collected facts and keep
-  source-scoped cursors and validators as operational state.
+  The Block is a readable projection. Source deletion preserves existing Blocks and Relations.
+  Historical anchors without a live binding remain readable.
+- 采集扩展根据各自的领域合同决定是否写入以 Source 锚点为端点的关系。关系应能表达有独立用途的领域事实，
+  或承载已明确的访问、管理或导航能力。采集成功和锚点存在本身都不要求写入 `collects` 或逐记录血缘。
+  已采集事实沿用图中的身份，采集游标、验证器和执行记录留在运行层。
 - A Source may select one writable Storage. The selected type must advertise writable
   capability at the persisted boundary. Deployment-default writable Storage and the always
   available PostgreSQL binary fallback complete source byte-placement policy without making
