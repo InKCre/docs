@@ -160,9 +160,10 @@ class Source(SourceBase[SourceConfig], config_cls=SourceConfig):
 ```
 
 HTTP and input errors fail the Job instead of reporting a false success. Network I/O finishes before
-the database transaction. The anchor, text, relation, and state commit together; state is not
-advanced if persistence fails. URL participates in snapshot identity so changing the endpoint does
-not reuse the old endpoint's state. The built-in text Resolver makes the saved text readable and
+the database transaction. Core creates the anchor with the Source. This collector uses a `snapshot`
+relation so readers can find saved snapshots from the Source anchor. The text, relation, and
+checkpoint commit together. URL participates in snapshot identity so changing the endpoint does not
+reuse the old endpoint's state. The built-in text Resolver makes the saved text readable and
 indexable.
 
 This is a snapshot collector: a changed text creates another snapshot. Text identity is
