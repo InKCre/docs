@@ -36,6 +36,13 @@
 - related claim(s): organize information in one reusable info-base; recall blocks from lexical feature evidence
 - non-goal: system-driven interpretation is one additive organization approach; it does not replace faithful Resolver materialization, write retrieval records directly, or define all media organization
 
+## Capability: Video organization
+
+- related claim(s): organize information in one reusable info-base
+- For a video already in the info-base, organization gathers source-faithful text from graph-linked subtitle files, embedded subtitle tracks, matching public subtitles, automatic speech recognition (ASR), and OCR of on-screen text as available.
+- A model writes a rich-text interpretation that identifies the main theme, organizes the content by topic, and attributes its claims to the evidence. Readers can revisit the interpretation alongside the video, find it through retrieval, and reuse it in later organization.
+- non-goal: organization adds the interpretation without replacing or deleting the video, presenting the summary as source-faithful text, or writing retrieval records directly.
+
 ## Capability: Focal-block rumination
 
 - related claim(s): organize information in one reusable info-base; retrieve semantically related info-base entities

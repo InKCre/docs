@@ -141,6 +141,7 @@ The first admitted exact capability IDs are:
 - `core.semantic_retrieval.v1`;
 - `core.feature_retrieval.lexical.v1`;
 - `core.organization.rumination.v1`;
+- `core.organization.video.v1`;
 - `core.extension.management.v1`;
 - `extensions.mail.mime_part.materialize.v1`.
 

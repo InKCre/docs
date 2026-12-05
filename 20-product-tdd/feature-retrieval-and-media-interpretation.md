@@ -4,7 +4,8 @@
 
 Define the shared semantics of the first feature-retrieval increment: Block-local lexical
 projection, independently maintained derived records, exact local/Peer retrieval, faithful
-multimodal text materialization, system-driven media interpretation, and app navigation.
+multimodal text materialization, system-driven media interpretation, video organization,
+and app navigation.
 Unit repositories still own framework classes, SQL queries, prompts, provider credentials,
 storage implementations, UI styling, and runtime scheduling intervals.
 
@@ -67,6 +68,12 @@ query ---------------------------------------------------------> ranked existing
 - Image, audio, and video Resolvers may materialize missing source-faithful `text`,
   `transcript`, or `subtitle` child Blocks under their exact contracts. Each information role
   remains a separate Relation; a parent lexical record does not copy the child's full text.
+- For `core.video.v1`, the `subtitle`, `transcript`, and `text` roles may preserve cue or
+  segment timestamps. Complementary subtitle sources include graph-linked files, embedded
+  container streams, and public lookup results that can be confidently matched to the video.
+  ASR uses audio chunks via canonical `transcription`. On-screen text extraction uses
+  deduplicated keyframes via canonical `ocr`. These channels acquire evidence without
+  sending oversized raw video inline.
 - Resolver-owned materialization may use an exact deployment-selected AI Model. Model
   selection, prompt, information role, and graph write remain with the Resolver; AI execution
   stays graph-blind and performs no automatic model fallback.
@@ -77,18 +84,22 @@ query ---------------------------------------------------------> ranked existing
 
 ## Canonical Multimodal AI Contract
 
+- Canonical AI capabilities include `embedding`, `chat`, `transcription` (audio to text,
+  optionally with timestamped segments), and `ocr` (image to text).
 - Canonical Chat user messages contain an ordered non-empty sequence of text, image, audio,
   or video content parts. Media parts carry actual bytes, standard MIME, and an optional
   transfer URL; they never carry Block, Storage, Resolver solved-content, or provider-wire
   references.
-- AI Model and exact dialect support jointly determine capability, input modalities, output
-  modalities, and features such as tool calling before provider execution.
-- Dialect adapters alone translate canonical parts to provider fields, base64, URL, streaming
-  deltas, and complete Assistant messages. Shared SDK code does not merge protocol identity.
-- `core.openai-compatible.v1` retains its admitted standard subset.
-  `core.alibaba-model-studio.v1` is the exact adapter for Alibaba Model Studio's multimodal
-  Chat extensions, including video. Provider-specific fields do not leak into the generic
-  dialect contract.
+- Eligibility for each capability, including `transcription` and `ocr`, requires both an
+  AI Model declaration and support in its exact dialect adapter. These also determine input
+  and output modalities and features such as tool calling. Execution never silently switches models.
+- Only dialect adapters translate canonical inputs and results to and from provider wire
+  protocols, including media encoding, transfer URLs, streaming deltas, and complete Assistant
+  messages. Adapters may share an SDK while retaining distinct protocol identities.
+  For example, `core.openai-compatible.v1` uses its admitted standard subset, including the
+  `/v1/audio/transcriptions` endpoint for transcription. `core.alibaba-model-studio.v1`
+  handles Model Studio's multimodal audio and OCR endpoints and its Chat extensions,
+  including video. Provider-specific fields stay inside the adapter.
 
 ## System-Driven Media Interpretation
 
@@ -107,6 +118,29 @@ query ---------------------------------------------------------> ranked existing
   not own a cursor, checkpoint, attempt ledger, retry, or interpretation-freshness proof.
 - Lexical maintenance later indexes the resulting text Blocks. This temporal composition
   does not transfer record ownership to Organization.
+
+## Video Organization
+
+- The built-in BehaviorResolver has exact identity `core.organization.behavior.video-organization.v1`.
+  A `candidate for` Relation from a video Block to the behavior descriptor marks the video
+  for consideration.
+- Typed Job `core.organization.video.explicit.v1` takes `block` (one existing video Block
+  reference) and an optional boolean `recompute`. Typed Job `core.organization.video.automatic.v1`
+  takes `max_seeds`, a bounded integer limiting the number of video candidates in the run.
+- Exact synchronous Peer capability `core.organization.video.v1` executes the explicit
+  single-video operation locally or delegates it over `core.peer.protocol.http.v1`.
+- The behavior's deployment configuration selects its Agent. It may select faithful
+  extraction models or reuse the Resolver's model selections. It also owns any public
+  subtitle lookup provider configuration and credentials.
+- The Agent distills the available faithful text into a structured `core.markdown.v1` Block
+  with the main theme, organized content, and attribution to the supporting evidence.
+  Ordinary graph authority persists the `interpretation` Relation from the video to this
+  Block. Its presence makes `core.organization.media_interpretation.v1` skip the video.
+  Explicit `recompute` may add a revised `core.markdown.v1` Block with an `edited` Relation
+  from the prior interpretation to the revision, preserving both versions.
+- A failed channel, an unavailable optional channel, or a subtitle lookup miss leaves other
+  channels available and preserves completed graph writes. A video with no usable evidence
+  produces no interpretation.
 
 ## Peer Capability And App Navigation
 
