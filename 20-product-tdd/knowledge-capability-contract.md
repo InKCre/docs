@@ -67,6 +67,30 @@ direct relations ---------------------------------+
   so `block.updated_at` is not a universal content-freshness guarantee. Source-authored time
   remains canonical content or metadata.
 
+### Block and relation boundaries
+
+- Start with the object users read and change together. Keep its owned fields together by default.
+  Give a component its own Block when a workflow needs to address, cite, update, or reuse it
+  independently, or when it has its own source identity or lifecycle. A field's length or type
+  alone is weak evidence for a separate identity.
+- Use a Relation when the association between independently meaningful objects is itself a fact
+  users or other capabilities need. For example, a subtask has a parent that can be opened and
+  edited on its own. Reminder text belongs with the reminder whose meaning depends on its
+  trigger and calendar item.
+- A Resolver may build one use-facing object from its Block content and typed Relations.
+  A field can come from an independently owned target. Its Relation identifies the role and
+  the target owns the value, so edits to the target can be reflected in every resolved object
+  that uses it. Define a single authority for each field. If a field can be owned locally or
+  linked, each object uses one representation for that field at a time.
+- Decide retrieval granularity separately. A Resolver can expose owned fields as searchable
+  text, and a retrieval capability can index passages and return the owning Block. A match on
+  a task's description should normally lead to the task. Add a separately reachable Block
+  when a known use needs that identity.
+- When a boundary is uncertain, compare real read, edit, and reuse paths. For retrieval, use
+  representative queries and compare whether the intended object ranks near the top, how often
+  one object fills several result slots, index footprint, and latency. For graph operations,
+  count Blocks and Relations together and check the cost of reading and updating the owning object.
+
 ## Metadata And Semantic Content Pattern
 
 Protocol/source-authored metadata and actual semantic content may require separate blocks:
