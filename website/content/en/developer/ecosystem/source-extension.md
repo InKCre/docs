@@ -304,52 +304,34 @@ Cancelling selection does not erase shared configuration or collected graph data
 a new release version, disable the target Peer, and restart Core when replacing already-imported
 code; do not overwrite published bytes or treat disable/re-enable as Python module reload.
 
-## Deliver your integration
+## Share or publish the wheel
 
-Keep the package in your own repository. The public Registry path requires a namespace and publisher
-token issued by its operator; a successful private preview does not grant either one. After
-receiving them, create `release.json` from the same project metadata and immutable source revision
-used to build the finalized wheel:
+Build and finalize the wheel from a committed revision in your public GitHub repository. For a
+shared candidate, use a separate test publisher repository and a fresh version per build. In a
+disposable test info-base, use the same repository URL and exact version when testing install,
+enable, and restart.
 
-```json
-{
-  "nickname": "Notebook",
-  "version": "0.1.0",
-  "python": {
-    "entry_point": {
-      "group": "inkcre.core.extensions",
-      "name": "notebook",
-      "object": "extensions.notebook:Extension"
-    },
-    "host_sdk": "core-py",
-    "host_sdk_version": ">=0.3.0 <0.4.0",
-    "project": "yourname-inkcre-notebook",
-    "source_repository": "https://github.com/yourname/notebook-extension",
-    "source_revision": "<full-commit-sha>"
-  }
-}
+Save `release.md` with the machine-readable description below. Match the SDK range to the finalized
+wheel and use the path of the producer relative to the tagged repository root.
+
+```text
+<!-- inkcre-release
+{"schema_version":1,"source_path":".","host_sdk":"core-py","host_sdk_version":">=0.3.0 <0.4.0"}
+-->
 ```
 
-Prepare the Python association, upload the finalized wheel through the Registry's PyPI-compatible
-endpoint, and publish that same version. Install Twine in the build environment and provide the
-token through environment variables rather than committing it or writing it into a project
-configuration:
+Push the source commit to the publisher repository. Publish the wheel under the matching tag.
 
 ```sh
-python -m pip install twine
-export INKCRE_EXTENSION_REGISTRY_URL=https://registry.inkcre.dev
-# Inject INKCRE_EXTENSION_REGISTRY_TOKEN through your trusted secret manager.
-
-inkcre-ext prepare-release --namespace yourname --name notebook --distribution python --request release.json
-TWINE_REPOSITORY_URL="$INKCRE_EXTENSION_REGISTRY_URL/legacy/" \
-  TWINE_USERNAME=__token__ \
-  TWINE_PASSWORD="$INKCRE_EXTENSION_REGISTRY_TOKEN" \
-  python -m twine upload dist/final/yourname_inkcre_notebook-0.1.0-py3-none-any.whl
-inkcre-ext publish-release --namespace yourname --name notebook --distribution python --version 0.1.0
+gh release create inkcre-ext/yourname/notebook/python/v0.1.0 \
+  dist/final/yourname_inkcre_notebook-0.1.0-py3-none-any.whl \
+  --target "$(git rev-parse HEAD)" --notes-file release.md --latest=false
 ```
 
-Published coordinates and wheel bytes are immutable; repair mistakes with a new version. Users then
-install the exact coordinate/version and follow your source-specific setup guide.
+Open **Extensions → Browse GitHub repositories** on the Web App. Enter the publisher repository's
+URL, select the Python distribution and version, then choose the test Core Peer. For ordinary
+discovery, add the `inkcre-extension` topic to the publishing repository. Published coordinates and
+wheel bytes are immutable. Use a new version for a repair.
 
 For larger collectors, study the
 [RSS implementation](https://github.com/InKCre/impl-py/tree/main/extensions/rss) for incremental
