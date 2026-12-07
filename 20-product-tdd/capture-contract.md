@@ -17,14 +17,17 @@
 | 文字 | `core.text.v1`，保持原文 |
 | 图片附件 | `extensions.capture.attachment.v1`，JSON 内容包含 MIME、可选文件名 |
 | 图片附件 → 内容 | 唯一 `content` 关系，目标为 `core.image.v1` |
-| 原图 | 标准 PostgreSQL binary storage `-4`，使用标准 `{"blob_id":"…"}` 指针 |
+| 原图 | 默认 PostgreSQL binary storage `-4`。选用可写存储或池时，保存实际成员 Storage ID 与该成员的指针 |
 | 根 → 用户附注 | 至多一条 `annotation` 关系，目标为 `core.text.v1` |
 
 读取分发按关系解释顺序和附注，畸形关系显式报错。Web 来源只允许 HTTP(S) 点击。信息属于共享 info-base，读取不依赖采集设备本地路径或原分发存活。
 
 ## 收入、事务与恢复
 
-用户确认后在本机冻结 UUID、材料和目标；草稿、待办与确认结果由本机持久化保存。Capture 在事务外完成校验和构图，再于同一数据库连接、同一事务内锁定提交身份、查找现有 Capture 根、写图与原图 bytes。任何写入错误整体回滚。并发重试以 UUID 字符串的 `hashtextextended(value,0)` 取得事务 advisory lock。
+用户确认后在本机冻结 UUID、材料、目标信息库和选用的图片存储目标。草稿、待办与确认结果由本机保存。
+Capture 在事务外完成校验、构图及外部原图上传，再于同一数据库连接、同一事务内锁定提交身份、
+复查现有 Capture 根并写图。PostgreSQL 原图与图同事务写入。外部原图在上传成功后才提交引用。
+并发重试以 UUID 字符串的 `hashtextextended(value,0)` 取得事务 advisory lock。
 
 Capture 根的 `submission_id` 与 `payload_digest` 用于提交恢复。相同身份和摘要返回现有根；摘要冲突保留本机材料并要求处理。Extension 不拥有独立共享表，也不在 Extension state 中累积提交回执。图和原图使用既有 Block／Relation／Storage；本机确认后保存根 ID 和时间，再清理本机材料。
 
