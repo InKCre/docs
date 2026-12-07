@@ -49,19 +49,24 @@ Post 的受管出边 content 使用以下 JSON grammar；`type` 是表中的一�
 
 这些边由对应原生引用维护；只删除或替换本 grammar 管理的边，不改动用户组织关系、既有引用或旧 v1 `attachment` / `entities:url` 边。只知道 ID 的目标仍可导航到身份根，并明确表示未捕获内容。原生记录里的其他 ID 不因此获得一条未定义的关系类型。
 
-本版本的 Media 根只保存原生元数据，不预建持久的 `core.image.v1` / `core.video.v1` 内容 Block，也不建立 Media 到这些 Block 的 `content` 关系。Post 到 Media 的受管引用保持不变，媒体身份、字段合并和 query 仍以原生 Media 根为准。
+Media 根保存原生元数据。Post 到 Media 的受管引用、媒体身份、字段合并和 query 以原生 Media 根为准。
 
 ## 媒体读取与独立使用
 
-本版本只保存 Media 元数据，不持久化图片或视频字节，也不创建媒体下载 Job。用户明确展开时，Twitter Distribution 选择已捕获的图片 URL，或视频/GIF 可用 MP4 variants 中码率最高的地址，交给现有 HTTP Storage 读取；这次读取不创建持久媒体内容 Block。URL 的 HTTP(S) 校验、超时、体积限制和重定向处理由通用 Storage 合同拥有。HLS 继续保留为元数据，不作为视频本体加载。
+用户展开媒体时优先读取已保存副本。没有副本时，Twitter Distribution 选择已捕获的图片 URL，
+或视频/GIF 可用 MP4 variants 中码率最高的地址，经 HTTP Storage 临时预览。HLS 作为元数据保留。
 
-保存、query、列表、文本投影与词法索引不得为了这些 Twitter 媒体读取外部字节；用户明确展开后，才使用现有 HTTP Storage 的超时、大小限制和失败反馈。普通媒体内容 Block 可以按其既有 [词法投影与媒体物化合同](feature-retrieval-and-media-interpretation.md#faithful-media-materialization) 被独立处理；为避免全库索引维护提前读取 Twitter 媒体，本版本不预建这类 Block，不改变通用媒体的词法物化政策。
+采集、query、列表、文本投影与词法索引只处理已经掌握的 Media 元数据。
+已保存的普通媒体内容 Block 可按既有 [词法投影与媒体物化合同](feature-retrieval-and-media-interpretation.md#faithful-media-materialization) 独立处理。
 
 源站 URL 失效时保留文字与元数据，界面明确表示媒体读取失败。`accepted`、`unchanged` 和 `found` 均不承诺媒体长期可用，连接说明必须说明未自动转存媒体，以免沿用客户端的媒体转存文案产生误解。
 
 Post/User Resolver 通过既有投影与索引维护提供原帖 ID/链接、作者和已捕获正文/长文线索；阅读端展示正文、长文、出处和已捕获上下文，并安全解释结构化富文本，不执行归档中的 HTML 或脚本。关闭 x-monkey 后，这些能力仍使用共享信息。未捕获的上下文只显示其已知身份或原生不可用说明，不在阅读时额外抓取完整线程。
 
-媒体本体持久化属于后续能力：先具备适合大媒体的 Storage，再由明确设置开关选择异步 Job；本版本不提供没有实现的开关、保存进度或重试界面。
+用户通过显式保存动作向具备此能力的 Peer 指定一条已有 Media 记录及可写存储目标。
+Peer 从已捕获的 X 媒体 CDN 地址读取受支持的图片或 MP4，在同一 Media 下建立一条 `content` 关系，
+目标为 `core.image.v1` 或 `core.video.v1` Block，使用实际存储成员和指针。已有持久副本可直接复用。
+采集与预览保持独立，源站 URL 失效后，已保存副本仍可通过具备对应存储驱动的 Peer 读取。
 
 ## x-monkey 协议
 
