@@ -48,6 +48,14 @@
 - exception flow: one unavailable modality, provider failure, or honest no-output result does not block useful independent candidates; completed graph effects remain and the next job derives its candidate set from current graph state
 - observable outcome: useful image, audio, or video meaning is added as an explicit interpretation graph that later application capabilities may retrieve
 
+## Workflow: Video Organization
+
+- actor: a person or an automated organization job
+- trigger: a person explicitly selects one existing video, or an automatic run selects a bounded batch of video candidates
+- normal flow: for each video, organization gathers available [source-faithful text](capabilities.md#capability-video-organization). An Agent distills the evidence into structured Markdown and persists it as an interpretation linked from the video through ordinary graph authority.
+- exception flow: a failed or unavailable channel or a public subtitle lookup miss leaves other channels usable. Completed graph effects persist. When no usable evidence exists, the run reports no interpretation for that video and can continue with other candidates.
+- observable outcome: a reader can follow the video to a rich-text account of its theme and content, identify the evidence behind it, and reuse it for retrieval or further organization.
+
 ## Workflow: Focal-Block Rumination
 
 - actor: a person or application surface choosing one existing block
