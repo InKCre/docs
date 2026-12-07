@@ -200,3 +200,5 @@ The Cloudflare token requires Pages Write access. The one-time domain bootstrap 
 proxied apex DNS record `inkcre.dev CNAME inkcre-website.pages.dev`; it is zone state rather than
 part of each content deployment. The application at `app.inkcre.dev` remains an independent
 deployment.
+
+临时 PR 验收站点预览和关闭清理。
