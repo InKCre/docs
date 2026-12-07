@@ -67,6 +67,17 @@ direct relations ---------------------------------+
   so `block.updated_at` is not a universal content-freshness guarantee. Source-authored time
   remains canonical content or metadata.
 
+### 可写存储池
+
+- 新对象的写入目标可以是单个可写存储或可写存储池。池在 Storage 目录中使用类型
+  `writable_pool`，配置 `storage_ids` 是非空、唯一的实际成员 Storage ID 列表。
+  目标类型在目录中声明可写，执行写入的 Peer 需要能使用每个成员。扩展接受写入目标的 ID，
+  通过 Peer 共用的目标解析入口选择实际存储。
+- 每次创建字节对象时，Peer 从池中等概率选择一个成员，并使用它的写入接口。
+  Block 保存实际成员 ID 与该成员生成的指针。
+- 读回、原地更新和删除沿用 Block 已有的存储地址。成员变更影响后续分配，
+  仍有引用的存储实例需要保留。
+
 ### Block and relation boundaries
 
 - Start with the object users read and change together. Keep its owned fields together by default.
@@ -194,10 +205,8 @@ external API uses one of those words.
 - 采集扩展根据各自的领域合同决定是否写入以 Source 锚点为端点的关系。关系应能表达有独立用途的领域事实，
   或承载已明确的访问、管理或导航能力。采集成功和锚点存在本身都不要求写入 `collects` 或逐记录血缘。
   已采集事实沿用图中的身份，采集游标、验证器和执行记录留在运行层。
-- A Source may select one writable Storage. The selected type must advertise writable
-  capability at the persisted boundary. Deployment-default writable Storage and the always
-  available PostgreSQL binary fallback complete source byte-placement policy without making
-  Storage infer source semantics.
+- Source 可指定一个可写存储目标，包括存储实例或池。未指定时使用部署默认目标，
+  部署未配置默认目标时使用内置 PostgreSQL 二进制存储。
 - Manual and scheduled triggers create typed, one-shot pending Jobs and use the same
   capability-handler, eligibility, atomic-claim, execution, and closure path. A Job has no
   retry or business-specific completeness semantics; timeout is a per-attempt execution
