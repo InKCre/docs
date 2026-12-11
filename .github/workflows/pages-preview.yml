@@ -27,7 +27,7 @@ jobs:
     steps:
       - name: Resolve exact internal pull request
         id: identity
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         with:
           script: |
             const runId = context.payload.workflow_run.id
@@ -109,7 +109,7 @@ jobs:
 
       - name: Create the exact pull-request deployment
         id: deployment
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         env:
           PREVIEW_HEAD_SHA: ${{ needs.identity.outputs.head_sha }}
         with:
@@ -133,7 +133,7 @@ jobs:
             })
 
       - name: Mark the pull-request preview pending
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         env:
           PREVIEW_HEAD_SHA: ${{ needs.identity.outputs.head_sha }}
         with:
@@ -148,7 +148,7 @@ jobs:
             })
 
       - name: Checkout the trusted preview controller
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.workflow_sha }}
           path: controller
@@ -211,7 +211,7 @@ jobs:
 
       - name: Deploy to the isolated Pages preview branch
         id: pages
-        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -234,7 +234,7 @@ jobs:
 
       - name: Report the exact pull-request deployment
         if: ${{ always() && steps.deployment.outputs.deployment_id != '' }}
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         env:
           DEPLOYMENT_ID: ${{ steps.deployment.outputs.deployment_id }}
           PREVIEW_RESULT: ${{ job.status }}
@@ -252,7 +252,7 @@ jobs:
 
       - name: Report the preview result on the pull-request commit
         if: ${{ always() }}
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         env:
           PREVIEW_HEAD_SHA: ${{ needs.identity.outputs.head_sha }}
           PREVIEW_RESULT: ${{ job.status }}

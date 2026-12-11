@@ -1,67 +1,11 @@
-# System State And Authority
+# 状态与权限
 
-## Purpose
+信息库中的已提交资料及业务状态属于部署。运行进程里的注册、缓存及正在执行的工作有各自寿命。停止执行者后，已提交的事实保持可验证；是否有另一个执行者能接手须按实际能力判断。
 
-Record durable ownership of authoritative state across units and distinguish it from derived state.
+## 资料与派生结果
 
-## Current Baseline
+已保存资料与其出处关系是长期依据。搜索索引、解释结果、原始平台预览及运行诊断各有范围；派生支持丢失可以重建，不能反过来替换原证据。能追到的已保存内容不取决于原采集设备还在运行。
 
-数据库、扩展和信息图的持久状态各有归属。运行中的 Peer 报告自身能力和执行结果；离线后，已持久化的业务与信息仍归原有 owner。
+## 来源与执行
 
-## Shared Database Authority
-
-- PostgreSQL is authoritative for shared persisted InKCre state.
-- The `inkcre` schema is the versioned protocol surface admitted to authenticated peers.
-- `impl-py` currently owns migrations and the executable lifecycle contract; this is schema
-  authority, not request-path or product-tier authority over other peers.
-- Production rows are operational recovery data and must never be reproduced as development
-  seed.
-- Input validation belongs at the accepting boundary. A normal record read does not reapply
-  business input validation or require the corresponding runtime schema to be loaded. An execution
-  path may restore persisted representations into its language's types; it need not repeatedly
-  revalidate values already restored by that owner. Runtime capability checks remain separate
-  from the authority of saved records.
-
-## Extension Installation Authority
-
-- One deployment owns an Extension's identity, configuration and business state. Each participating Peer selects its native Distribution, exact release and enablement intent. An operator checks that host's reported runtime status to learn what actually loaded. The [release and installation contract](extension-release-and-installation.md) defines both scopes and removal behavior.
-- Credentials projected from shared configuration belong to the external protocol. They confer no InKCre tenant identity.
-
-## Info-Base Graph Authority
-
-- Persisted blocks and relations are authoritative graph state.
-- A block record may carry inline content or an opaque pointer to storage-backed actual bytes.
-- Storage-backed bytes are subordinate to the block that holds their pointer; the storage
-  backend does not become an information or MIME authority. Storage bytes may change without
-  changing the block row, so row timestamps are not a universal content-freshness signal.
-- Resolver-solved values, retrieval indexes, embeddings, and native protocol responses are
-  derived projections, not additional authoritative graph state.
-- AI providers/models and embedding profiles are deployment-scoped execution and vector-space
-  contracts. Profile-scoped Block/Relation embedding records are rebuildable application
-  support; their timestamps express database-row compatibility rather than universal
-  storage-byte freshness.
-- Block lexical records are rebuildable application support owned by lexical retrieval. Their
-  label/text/search projection is Block-local and derived; faithful media text and
-  Organization-authored interpretation become authoritative only as ordinary graph Blocks
-  and Relations before later lexical maintenance observes them.
-- Block row timestamps describe persistence. Source-authored creation or update time remains
-  a content fact owned by the relevant canonical contract.
-
-## Source Incremental State Authority
-
-- Conditional request validators belong to the configured request URL that produced them.
-- Admission watermarks and cursors belong to the exact source graph identity that produced
-  them; source state retains enough scope reference to reject unsafe reuse after identity or
-  configuration changes.
-- Incremental state is collection execution authority, not information identity and not
-  authoritative graph content.
-
-## Deployment Owner Context
-
-- One InKCre deployment is one owner context; the product does not currently define tenants,
-  terminal users, or per-row user ownership.
-- Technical runtime participants are Peers and are presented as Peers wherever a person manages
-  their identity, configuration, liveness, or capabilities. Delivered applications are Apps;
-  `client` describes only a protocol-native role. Identities named by an external source or
-  compatibility protocol keep their native boundary meaning and must not silently become
-  shared-system principals.
+来源持续保存跨次使用的设置和进度，一次执行保存该次任务的结果。只有对应资料的已承诺阶段完成后才能据此推进进度。来源身份、权限或采集范围变化之后，恢复须核对原进度是否仍适用。无法确认是否已写入时，先核对原结果，再决定重试。

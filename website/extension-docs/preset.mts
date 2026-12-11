@@ -11,7 +11,6 @@ const scopeNames: Record<Scope, string> = {
   'module-federation': 'Web',
 }
 
-/** First-party presentation only; Registry accepts any author's static output. */
 export function extensionDocs(options: {
   name: string
   title: string
@@ -30,8 +29,6 @@ export function extensionDocs(options: {
     title: options.title,
     description: options.description,
     lastUpdated: true,
-    // Pages live outside this toolchain's package root. Use its Vue for both
-    // client and server rendering instead of requiring a second installation.
     vite: {
       resolve: {
         alias: { vue: dirname(toolchain.resolve('vue/package.json')) },
