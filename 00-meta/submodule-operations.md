@@ -1,5 +1,3 @@
-# 共享文档维护规则
+# 共享文档维护
 
-Hub 的共享边界是产品定义、跨单元契约及共享维护规则。下游在只读子模块或直接引用中消费这些内容。准确字段、依赖和运行参数交给可执行源及其检查。
-
-先在 Hub 的 PR 审查更改，合入并记录远端可达的提交后，再单独更新下游固定引用。下游的本地内容变更独立提交。不得在下游挂载点临时修改 Hub 内容。使用[引用检查](skills/edit-svc-shared-docs/scripts/check-submodule.sh)验证实际来源与固定位置。
+[共享归属](submodule-profile.md)由 Hub 评审。各实现选择已合入的版本，可保留较早的兼容版本。更新前暂存独立的子模块指针，用[引用检查](skills/edit-svc-shared-docs/scripts/check-submodule.sh)核对。

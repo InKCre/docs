@@ -19,6 +19,6 @@
 
 Hub 基线为 `ad76242`，含 90 份跟踪 Markdown。逐项检查产品和技术合同、网站、工具指引及历史任务的相对链接。六个修改的公共页面逐个保留了原有标题，新增的页面内导航在实际 VitePress 产物中核对。仓内 Markdown 片段按 GitHub 规则核对，网站按已重写的真实路由核对。网站完整检查通过，并在本机桌面和窄屏打开页面、切换 Web/CLI、定位 ChatGPT 与 Heroku 深链接。
 
-有意移除旧的仓内 SVC 入口。当前 CLI 的状态报告将其列为未接管的退役技能，文件仍在推荐不存在的 `svc lookup`。[该版本的历史原件](https://github.com/InKCre/docs/blob/ad76242bd3a10536001aa751c1152bec7fb42990/.agents/skills/svc/SKILL.md)可按原锚点查阅。共享子模块的维护者现在从[独立的项目技能](../../00-meta/skills/edit-svc-shared-docs/SKILL.md)进入；这不需要更改任何仓库的 SVC 配置。
+有意移除旧的仓内 SVC 入口。当前 CLI 的状态报告将其列为未接管的退役技能，文件仍在推荐不存在的 `svc lookup`。[该版本的历史原件](https://github.com/InKCre/docs/blob/ad76242bd3a10536001aa751c1152bec7fb42990/.agents/skills/svc/SKILL.md)可按原锚点查阅。共享子模块的维护者现在从[独立的项目技能](https://github.com/InKCre/docs/blob/366309f9c63c640b1ce70a7bfcff5fb7cf178f8b/00-meta/skills/edit-svc-shared-docs/SKILL.md)进入；这不需要更改任何仓库的 SVC 配置。
 
 发布资料与实时服务分别核验。Registry 的生产 origin 和六个扩展 release 列表与默认分支路由一致，本次访问返回 HTTP 503；不能据此判定某个版本已撤回。Neon 控制台通过普通 GET 到达登录页。按仓库正常 CI 和静态站检查核验文档，本次没有在用户的个人部署重新采集、重装设备或更改云端配置。

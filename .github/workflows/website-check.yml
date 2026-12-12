@@ -27,6 +27,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
+      - name: Verify Hub gitlink admission offline
+        run: bash 00-meta/test-submodule.sh
+
       - name: Install the pinned pnpm release
         uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413
         with:
