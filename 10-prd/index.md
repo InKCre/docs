@@ -1,34 +1,21 @@
-# InKCre PRD
+# 产品定义
 
-This PRD follows one-way derivation:
+人们把资料散落在多个工具中，需要在以后找得到、用得上，也需要在常用的笔记入口随手留下想法。InKCre 让人和获授权的工具复用已收入的资料。优先衡量资料是否能在后续行动中发挥作用。
 
-Drivers -> Behavior -> Domain Structure
+## 收集
 
-## Scope Of This PRD Package
+用户可按需、按计划或经来源事件收集外部资料，也可沿用兼容的笔记客户端快速保存。保留原始出处及理解资料所需的原生事实。资料在来源暂不可用时仍可利用已保存部分。收集入口只承诺它实际取得的范围。
 
-This package records shared product truth for InKCre: product purpose, observable behavior, business vocabulary, and derived domain boundaries.
+## 整理
 
-## Files
+用户可以梳理已收入的信息，例如拆分、归并、综合或关联，以改善后续用途。整理结果保留证据与派生信息之间的区别。用户可以直接使用原始资料，组织加工按实际用途发生。
 
-- glossary: [InKCre Product Glossary](glossary.md)
-- drivers:
-  - [Market And User Pressures](_drivers/market-and-user-pressures.md)
-  - [Business And Service Objectives](_drivers/business-and-service-objectives.md)
-  - [Hard Constraints](_drivers/hard-constraints.md)
-  - [Operational Realities](_drivers/operational-realities.md)
-- behavior:
-  - [Product Claims](behavior/claims.md)
-  - [Capabilities](behavior/capabilities.md)
-  - [Workflows](behavior/workflows.md)
-  - [Rules And Invariants](behavior/rules-and-invariants.md)
-  - [Scope](behavior/scope.md)
-  - [理解运行与诊断问题](behavior/observability.md)
-- domain structure:
-  - [Derived Boundaries](domain-structure/derived-boundaries.md)
-  - [Cross-Domain Interactions](domain-structure/cross-domain-interactions.md)
+## 应用
 
-## Guardrails
+用户可以依靠准确文字线索、相近含义或已知资料之间的联系找回内容。只有线索时也可先呈现可查证的原资料，供人或工具继续使用。用户可从已收入资料追到来源，并在原授权仍有效时查询尚未收入的来源资料。对图片、音频和视频，要能区分对原件的忠实转录、提取与模型解释。
 
-- product truth stays here; implementation mechanics stay out
-- business vocabulary lives in [InKCre Product Glossary](glossary.md)
-- derived boundaries must not push new obligations upstream into drivers or behavior
+## 范围
+
+自部署者可以从选择的发布者获取扩展。兼容软件名称和来源账户用于表达各自原生协议的身份。部署所有权、身份与凭据范围见[安全边界](../20-product-tdd/security-boundary-model.md)。产品不提供同一部署内的多租户隔离、来源全量镜像或原件备份。
+
+[理解运行与诊断问题](behavior/observability.md) · [产品术语](glossary.md)
