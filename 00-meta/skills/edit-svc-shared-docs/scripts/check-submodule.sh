@@ -10,7 +10,7 @@ Checks:
   - docs/_shared exists and is a git repo
   - .gitmodules maps docs/_shared to InKCre/docs
   - submodule worktree is clean
-  - submodule commit exists on origin
+  - commit is on origin/main and pre-commit stages only this gitlink
 EOF
 }
 
@@ -54,52 +54,39 @@ REPO_ROOT="$(cd "$REPO_ROOT" && pwd)"
 SUBMODULE_PATH="$REPO_ROOT/docs/_shared"
 GITMODULES_PATH="$REPO_ROOT/.gitmodules"
 
-if [[ ! -f "$GITMODULES_PATH" ]]; then
-  echo "[ERROR] .gitmodules not found at $REPO_ROOT" >&2
-  exit 1
+fail() { echo "[ERROR] $*" >&2; exit 1; }
+
+# Git hooks can export the parent repository's index and work tree.
+hub() (
+  unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX GIT_COMMON_DIR
+  git -C "$SUBMODULE_PATH" "$@"
+)
+
+canonical() {
+  case "$1" in
+    git@github.com:InKCre/docs.git|https://github.com/InKCre/docs.git) ;;
+    *) fail "Expected InKCre/docs as Hub" ;;
+  esac
+}
+
+canonical "$(git config -f "$GITMODULES_PATH" --get submodule.docs/_shared.url)"
+[[ "$(git config -f "$GITMODULES_PATH" --get submodule.docs/_shared.path)" == docs/_shared ]] ||
+  fail "Invalid Hub path"
+[[ "$(hub rev-parse --show-toplevel)" == "$(cd "$SUBMODULE_PATH" && pwd -P)" ]] ||
+  fail "Hub is not initialized"
+canonical "$(hub config --get remote.origin.url)"
+changes="$(hub status --porcelain --untracked-files=all --ignore-submodules=none)"
+[[ -z "$changes" ]] ||
+  fail "Hub has local modifications"
+commit="$(hub rev-parse HEAD)"
+if [[ "$MODE" == pre-commit ]]; then
+  staged="$(git -C "$REPO_ROOT" diff --cached --no-renames --ignore-submodules=none --name-only)"
+  [[ "$staged" == docs/_shared ]] || fail "Stage only the Hub pointer"
+  [[ "$(git -C "$REPO_ROOT" ls-files --stage -- docs/_shared)" == "160000 $commit 0"$'\t'docs/_shared ]] ||
+    fail "Staged gitlink must match the checked out Hub"
 fi
 
-if [[ ! -d "$SUBMODULE_PATH" ]]; then
-  echo "[ERROR] submodule path missing: $SUBMODULE_PATH" >&2
-  exit 1
-fi
-
-if ! git -C "$SUBMODULE_PATH" rev-parse --git-dir >/dev/null 2>&1; then
-  echo "[ERROR] docs/_shared is not a valid git working tree." >&2
-  exit 1
-fi
-
-submodule_url="$(git -C "$REPO_ROOT" config -f .gitmodules --get submodule.docs/_shared.url || true)"
-if [[ -z "$submodule_url" ]]; then
-  echo "[ERROR] .gitmodules missing submodule.docs/_shared.url" >&2
-  exit 1
-fi
-
-if [[ "$submodule_url" != "git@github.com:InKCre/docs.git" && "$submodule_url" != "https://github.com/InKCre/docs.git" ]]; then
-  echo "[ERROR] Unexpected submodule URL: $submodule_url" >&2
-  exit 1
-fi
-
-if [[ -n "$(git -C "$SUBMODULE_PATH" status --porcelain)" ]]; then
-  echo "[ERROR] docs/_shared has local modifications. Clean it before continuing." >&2
-  exit 1
-fi
-
-submodule_commit="$(git -C "$SUBMODULE_PATH" rev-parse HEAD)"
-git -C "$SUBMODULE_PATH" fetch --quiet origin
-if ! git -C "$SUBMODULE_PATH" for-each-ref --format='%(refname)' refs/remotes/origin --contains "$submodule_commit" | grep -q .; then
-  echo "[ERROR] Submodule commit not reachable on origin: $submodule_commit" >&2
-  exit 1
-fi
-
-if [[ "$MODE" == "pre-commit" ]]; then
-  if [[ -n "$(git -C "$REPO_ROOT" status --porcelain docs/_shared | sed -n '1p')" ]]; then
-    :
-  else
-    echo "[WARN] docs/_shared pointer not changed in superproject index." >&2
-  fi
-fi
-
+hub fetch --quiet --no-tags origin refs/heads/main
+hub merge-base --is-ancestor "$commit" FETCH_HEAD || fail "Hub commit is not on main"
 echo "[OK] Submodule checks passed for mode=$MODE"
-echo "[OK] URL=$submodule_url"
-echo "[OK] COMMIT=$submodule_commit"
+echo "[OK] COMMIT=$commit"
