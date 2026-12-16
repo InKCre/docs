@@ -1,0 +1,1477 @@
+{
+ "contract": "core.retrieval_program.v1",
+ "note": "Create blocks and relations in the listed order so database ids ascend in that order; compare scores with absolute tolerance 1e-9.",
+ "topology": {
+  "blocks": [
+   "alpha",
+   "beta",
+   "gamma",
+   "delta",
+   "epsilon",
+   "zeta",
+   "isolated"
+  ],
+  "relations": [
+   {
+    "alias": "alpha_beta",
+    "from": "alpha",
+    "to": "beta",
+    "content": "links"
+   },
+   {
+    "alias": "beta_gamma",
+    "from": "beta",
+    "to": "gamma",
+    "content": "quotes"
+   },
+   {
+    "alias": "gamma_alpha",
+    "from": "gamma",
+    "to": "alpha",
+    "content": "supports"
+   },
+   {
+    "alias": "beta_delta",
+    "from": "beta",
+    "to": "delta",
+    "content": "links"
+   },
+   {
+    "alias": "alpha_epsilon",
+    "from": "alpha",
+    "to": "epsilon",
+    "content": "mentions"
+   },
+   {
+    "alias": "epsilon_delta",
+    "from": "epsilon",
+    "to": "delta",
+    "content": "links"
+   },
+   {
+    "alias": "delta_zeta",
+    "from": "delta",
+    "to": "zeta",
+    "content": "links"
+   }
+  ]
+ },
+ "scenarios": [
+  {
+   "name": "propagate_outgoing_single_seed",
+   "about": "Out-only spreading from one seed; seeds are excluded by default.",
+   "program": {
+    "version": 1,
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "from": "s",
+      "direction": "out"
+     }
+    ],
+    "output": "p"
+   },
+   "assert": {
+    "status": "found",
+    "items": [
+     {
+      "entity": "block:beta",
+      "score": 0.25,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:beta"
+        ],
+        "relations": [
+         "relation:alpha_beta"
+        ],
+        "contribution": 0.25
+       }
+      ]
+     },
+     {
+      "entity": "block:epsilon",
+      "score": 0.25,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:epsilon"
+        ],
+        "relations": [
+         "relation:alpha_epsilon"
+        ],
+        "contribution": 0.25
+       }
+      ]
+     },
+     {
+      "entity": "block:delta",
+      "score": 0.1875,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:epsilon",
+         "block:delta"
+        ],
+        "relations": [
+         "relation:alpha_epsilon",
+         "relation:epsilon_delta"
+        ],
+        "contribution": 0.125
+       }
+      ]
+     },
+     {
+      "entity": "block:gamma",
+      "score": 0.0625,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:beta",
+         "block:gamma"
+        ],
+        "relations": [
+         "relation:alpha_beta",
+         "relation:beta_gamma"
+        ],
+        "contribution": 0.0625
+       }
+      ]
+     }
+    ],
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "status": "found",
+      "count": 1
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "status": "found",
+      "count": 4,
+      "decision": "rules"
+     }
+    ]
+   }
+  },
+  {
+   "name": "propagate_both_directions",
+   "about": "Both directions; degree normalisation and multi-path accumulation.",
+   "program": {
+    "version": 1,
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "from": "s"
+     }
+    ],
+    "output": "p"
+   },
+   "assert": {
+    "status": "found",
+    "items": [
+     {
+      "entity": "block:beta",
+      "score": 0.208333333333,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:beta"
+        ],
+        "relations": [
+         "relation:alpha_beta"
+        ],
+        "contribution": 0.166666666667
+       }
+      ]
+     },
+     {
+      "entity": "block:gamma",
+      "score": 0.194444444444,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:gamma"
+        ],
+        "relations": [
+         "relation:gamma_alpha"
+        ],
+        "contribution": 0.166666666667
+       }
+      ]
+     },
+     {
+      "entity": "block:epsilon",
+      "score": 0.166666666667,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:epsilon"
+        ],
+        "relations": [
+         "relation:alpha_epsilon"
+        ],
+        "contribution": 0.166666666667
+       }
+      ]
+     },
+     {
+      "entity": "block:delta",
+      "score": 0.0694444444444,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:epsilon",
+         "block:delta"
+        ],
+        "relations": [
+         "relation:alpha_epsilon",
+         "relation:epsilon_delta"
+        ],
+        "contribution": 0.0416666666667
+       }
+      ]
+     }
+    ],
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "status": "found",
+      "count": 1
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "status": "found",
+      "count": 4,
+      "decision": "rules"
+     }
+    ]
+   }
+  },
+  {
+   "name": "relation_weights_and_seed_rank",
+   "about": "Seed rank sets initial activation 1/rank; zero weight removes an edge from degree.",
+   "program": {
+    "version": 1,
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "entities": [
+       "block:alpha",
+       "block:epsilon"
+      ]
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "from": "s",
+      "relation_weights": {
+       "links": 1,
+       "quotes": 0.5,
+       "mentions": 0.25,
+       "supports": 0
+      }
+     }
+    ],
+    "output": "p"
+   },
+   "assert": {
+    "status": "found",
+    "items": [
+     {
+      "entity": "block:beta",
+      "score": 0.278645833333,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:beta"
+        ],
+        "relations": [
+         "relation:alpha_beta"
+        ],
+        "contribution": 0.25
+       }
+      ]
+     },
+     {
+      "entity": "block:delta",
+      "score": 0.182291666667,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:epsilon",
+        "blocks": [
+         "block:epsilon",
+         "block:delta"
+        ],
+        "relations": [
+         "relation:epsilon_delta"
+        ],
+        "contribution": 0.125
+       }
+      ]
+     },
+     {
+      "entity": "block:gamma",
+      "score": 0.0208333333333,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:beta",
+         "block:gamma"
+        ],
+        "relations": [
+         "relation:alpha_beta",
+         "relation:beta_gamma"
+        ],
+        "contribution": 0.0208333333333
+       }
+      ]
+     },
+     {
+      "entity": "block:zeta",
+      "score": 0.0208333333333,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:epsilon",
+        "blocks": [
+         "block:epsilon",
+         "block:delta",
+         "block:zeta"
+        ],
+        "relations": [
+         "relation:epsilon_delta",
+         "relation:delta_zeta"
+        ],
+        "contribution": 0.0208333333333
+       }
+      ]
+     }
+    ],
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "status": "found",
+      "count": 2
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "status": "found",
+      "count": 4,
+      "decision": "rules"
+     }
+    ]
+   }
+  },
+  {
+   "name": "relation_contents_allow_list",
+   "about": "Exact relation content allow-list over three levels.",
+   "program": {
+    "version": 1,
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "from": "s",
+      "direction": "out",
+      "depth": 3,
+      "relation_contents": [
+       "links"
+      ]
+     }
+    ],
+    "output": "p"
+   },
+   "assert": {
+    "status": "found",
+    "items": [
+     {
+      "entity": "block:beta",
+      "score": 0.5,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:beta"
+        ],
+        "relations": [
+         "relation:alpha_beta"
+        ],
+        "contribution": 0.5
+       }
+      ]
+     },
+     {
+      "entity": "block:delta",
+      "score": 0.25,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:beta",
+         "block:delta"
+        ],
+        "relations": [
+         "relation:alpha_beta",
+         "relation:beta_delta"
+        ],
+        "contribution": 0.25
+       }
+      ]
+     },
+     {
+      "entity": "block:zeta",
+      "score": 0.125,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:beta",
+         "block:delta",
+         "block:zeta"
+        ],
+        "relations": [
+         "relation:alpha_beta",
+         "relation:beta_delta",
+         "relation:delta_zeta"
+        ],
+        "contribution": 0.125
+       }
+      ]
+     }
+    ],
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "status": "found",
+      "count": 1
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "status": "found",
+      "count": 3,
+      "decision": "rules"
+     }
+    ]
+   }
+  },
+  {
+   "name": "isolated_seed_not_found",
+   "about": "No reachable block is not_found, not an error.",
+   "program": {
+    "version": 1,
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "entities": [
+       "block:isolated"
+      ]
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "from": "s"
+     }
+    ],
+    "output": "p"
+   },
+   "assert": {
+    "status": "not_found",
+    "items": [],
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "status": "found",
+      "count": 1
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "status": "not_found",
+      "count": 0,
+      "decision": "rules"
+     }
+    ]
+   }
+  },
+  {
+   "name": "expansion_budget_limit_reached",
+   "about": "Budget exhaustion keeps partial ranking and reports limit_reached.",
+   "program": {
+    "version": 1,
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "from": "s",
+      "depth": 3,
+      "max_expansions": 2
+     }
+    ],
+    "output": "p"
+   },
+   "assert": {
+    "status": "limit_reached",
+    "items": [
+     {
+      "entity": "block:gamma",
+      "score": 0.194444444444,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:gamma"
+        ],
+        "relations": [
+         "relation:gamma_alpha"
+        ],
+        "contribution": 0.166666666667
+       }
+      ]
+     },
+     {
+      "entity": "block:beta",
+      "score": 0.166666666667,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:beta"
+        ],
+        "relations": [
+         "relation:alpha_beta"
+        ],
+        "contribution": 0.166666666667
+       }
+      ]
+     },
+     {
+      "entity": "block:epsilon",
+      "score": 0.166666666667,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:epsilon"
+        ],
+        "relations": [
+         "relation:alpha_epsilon"
+        ],
+        "contribution": 0.166666666667
+       }
+      ]
+     },
+     {
+      "entity": "block:delta",
+      "score": 0.0277777777778,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:beta",
+         "block:delta"
+        ],
+        "relations": [
+         "relation:alpha_beta",
+         "relation:beta_delta"
+        ],
+        "contribution": 0.0277777777778
+       }
+      ]
+     }
+    ],
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "status": "found",
+      "count": 1
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "status": "limit_reached",
+      "count": 4,
+      "decision": "rules"
+     }
+    ]
+   }
+  },
+  {
+   "name": "relation_seed_endpoints_included",
+   "about": "A relation seed contributes its from then to endpoint; include_seeds keeps seeds with a seed reason.",
+   "program": {
+    "version": 1,
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "entities": [
+       "relation:beta_gamma"
+      ]
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "from": "s",
+      "direction": "out",
+      "depth": 1,
+      "include_seeds": true
+     }
+    ],
+    "output": "p"
+   },
+   "assert": {
+    "status": "found",
+    "items": [
+     {
+      "entity": "block:beta",
+      "score": 1,
+      "reasons": [
+       {
+        "kind": "seed",
+        "rank": 1
+       }
+      ]
+     },
+     {
+      "entity": "block:gamma",
+      "score": 0.75,
+      "reasons": [
+       {
+        "kind": "seed",
+        "rank": 2
+       },
+       {
+        "kind": "propagation",
+        "seed": "block:beta",
+        "blocks": [
+         "block:beta",
+         "block:gamma"
+        ],
+        "relations": [
+         "relation:beta_gamma"
+        ],
+        "contribution": 0.25
+       }
+      ]
+     },
+     {
+      "entity": "block:alpha",
+      "score": 0.25,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:gamma",
+        "blocks": [
+         "block:gamma",
+         "block:alpha"
+        ],
+        "relations": [
+         "relation:gamma_alpha"
+        ],
+        "contribution": 0.25
+       }
+      ]
+     },
+     {
+      "entity": "block:delta",
+      "score": 0.25,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:beta",
+        "blocks": [
+         "block:beta",
+         "block:delta"
+        ],
+        "relations": [
+         "relation:beta_delta"
+        ],
+        "contribution": 0.25
+       }
+      ]
+     }
+    ],
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "status": "found",
+      "count": 1
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "status": "found",
+      "count": 4,
+      "decision": "rules"
+     }
+    ]
+   }
+  },
+  {
+   "name": "structural_expand",
+   "about": "One-hop structural expansion with per-edge reasons.",
+   "program": {
+    "version": 1,
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "entities": [
+       "block:beta",
+       "block:epsilon"
+      ]
+     },
+     {
+      "id": "e",
+      "op": "expand",
+      "from": "s",
+      "direction": "out"
+     }
+    ],
+    "output": "e"
+   },
+   "assert": {
+    "status": "found",
+    "items": [
+     {
+      "entity": "block:gamma",
+      "score": 1,
+      "reasons": [
+       {
+        "kind": "structure",
+        "from": "block:beta",
+        "relation": "relation:beta_gamma",
+        "direction": "out"
+       }
+      ]
+     },
+     {
+      "entity": "block:delta",
+      "score": 1,
+      "reasons": [
+       {
+        "kind": "structure",
+        "from": "block:beta",
+        "relation": "relation:beta_delta",
+        "direction": "out"
+       },
+       {
+        "kind": "structure",
+        "from": "block:epsilon",
+        "relation": "relation:epsilon_delta",
+        "direction": "out"
+       }
+      ]
+     }
+    ],
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "status": "found",
+      "count": 2
+     },
+     {
+      "id": "e",
+      "op": "expand",
+      "status": "found",
+      "count": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "rrf_fuse_seed_and_propagation",
+   "about": "RRF fusion (k=60) keeps every input reason.",
+   "program": {
+    "version": 1,
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "entities": [
+       "block:delta",
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "from": "s",
+      "direction": "out",
+      "depth": 1
+     },
+     {
+      "id": "f",
+      "op": "fuse",
+      "inputs": [
+       "s",
+       "p"
+      ]
+     }
+    ],
+    "output": "f"
+   },
+   "assert": {
+    "status": "found",
+    "items": [
+     {
+      "entity": "block:delta",
+      "score": 0.016393442623,
+      "reasons": [
+       {
+        "kind": "seed",
+        "rank": 1
+       }
+      ]
+     },
+     {
+      "entity": "block:zeta",
+      "score": 0.016393442623,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:delta",
+        "blocks": [
+         "block:delta",
+         "block:zeta"
+        ],
+        "relations": [
+         "relation:delta_zeta"
+        ],
+        "contribution": 0.5
+       }
+      ]
+     },
+     {
+      "entity": "block:alpha",
+      "score": 0.0161290322581,
+      "reasons": [
+       {
+        "kind": "seed",
+        "rank": 2
+       }
+      ]
+     },
+     {
+      "entity": "block:beta",
+      "score": 0.0161290322581,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:beta"
+        ],
+        "relations": [
+         "relation:alpha_beta"
+        ],
+        "contribution": 0.125
+       }
+      ]
+     },
+     {
+      "entity": "block:epsilon",
+      "score": 0.015873015873,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:epsilon"
+        ],
+        "relations": [
+         "relation:alpha_epsilon"
+        ],
+        "contribution": 0.125
+       }
+      ]
+     }
+    ],
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "status": "found",
+      "count": 2
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "status": "found",
+      "count": 3,
+      "decision": "rules"
+     },
+     {
+      "id": "f",
+      "op": "fuse",
+      "status": "found",
+      "count": 5
+     }
+    ]
+   }
+  },
+  {
+   "name": "filter_exclude_step",
+   "about": "filter keeps order and score while excluding another step.",
+   "program": {
+    "version": 1,
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "from": "s"
+     },
+     {
+      "id": "n",
+      "op": "expand",
+      "from": "s",
+      "direction": "out"
+     },
+     {
+      "id": "x",
+      "op": "filter",
+      "from": "p",
+      "exclude_from": [
+       "n"
+      ]
+     }
+    ],
+    "output": "x"
+   },
+   "assert": {
+    "status": "found",
+    "items": [
+     {
+      "entity": "block:gamma",
+      "score": 0.194444444444,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:gamma"
+        ],
+        "relations": [
+         "relation:gamma_alpha"
+        ],
+        "contribution": 0.166666666667
+       }
+      ]
+     },
+     {
+      "entity": "block:delta",
+      "score": 0.0694444444444,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:epsilon",
+         "block:delta"
+        ],
+        "relations": [
+         "relation:alpha_epsilon",
+         "relation:epsilon_delta"
+        ],
+        "contribution": 0.0416666666667
+       }
+      ]
+     }
+    ],
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "status": "found",
+      "count": 1
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "status": "found",
+      "count": 4,
+      "decision": "rules"
+     },
+     {
+      "id": "n",
+      "op": "expand",
+      "status": "found",
+      "count": 2
+     },
+     {
+      "id": "x",
+      "op": "filter",
+      "status": "found",
+      "count": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "decision_model_unavailable_falls_back",
+   "about": "Run with no decision model configured: rules fallback, identical ranking, step decision rules_fallback.",
+   "program": {
+    "version": 1,
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "from": "s",
+      "direction": "out",
+      "decision": "model",
+      "query": "anything"
+     }
+    ],
+    "output": "p"
+   },
+   "assert": {
+    "status": "found",
+    "items": [
+     {
+      "entity": "block:beta",
+      "score": 0.25,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:beta"
+        ],
+        "relations": [
+         "relation:alpha_beta"
+        ],
+        "contribution": 0.25
+       }
+      ]
+     },
+     {
+      "entity": "block:epsilon",
+      "score": 0.25,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:epsilon"
+        ],
+        "relations": [
+         "relation:alpha_epsilon"
+        ],
+        "contribution": 0.25
+       }
+      ]
+     },
+     {
+      "entity": "block:delta",
+      "score": 0.1875,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:epsilon",
+         "block:delta"
+        ],
+        "relations": [
+         "relation:alpha_epsilon",
+         "relation:epsilon_delta"
+        ],
+        "contribution": 0.125
+       }
+      ]
+     },
+     {
+      "entity": "block:gamma",
+      "score": 0.0625,
+      "reasons": [
+       {
+        "kind": "propagation",
+        "seed": "block:alpha",
+        "blocks": [
+         "block:alpha",
+         "block:beta",
+         "block:gamma"
+        ],
+        "relations": [
+         "relation:alpha_beta",
+         "relation:beta_gamma"
+        ],
+        "contribution": 0.0625
+       }
+      ]
+     }
+    ],
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "status": "found",
+      "count": 1
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "status": "found",
+      "count": 4,
+      "decision": "rules_fallback"
+     }
+    ]
+   }
+  }
+ ],
+ "invalid": [
+  {
+   "name": "forward_reference",
+   "program": {
+    "version": 1,
+    "steps": [
+     {
+      "id": "p",
+      "op": "propagate",
+      "from": "s"
+     },
+     {
+      "id": "s",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     }
+    ],
+    "output": "p"
+   },
+   "assert": {
+    "error": "invalid_arguments"
+   }
+  },
+  {
+   "name": "duplicate_step_id",
+   "program": {
+    "version": 1,
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "s",
+      "op": "seed",
+      "entities": [
+       "block:beta"
+      ]
+     }
+    ],
+    "output": "s"
+   },
+   "assert": {
+    "error": "invalid_arguments"
+   }
+  },
+  {
+   "name": "unknown_operation",
+   "program": {
+    "version": 1,
+    "steps": [
+     {
+      "id": "s",
+      "op": "rerank",
+      "entities": []
+     }
+    ],
+    "output": "s"
+   },
+   "assert": {
+    "error": "invalid_arguments"
+   }
+  },
+  {
+   "name": "depth_out_of_range",
+   "program": {
+    "version": 1,
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "p",
+      "op": "propagate",
+      "from": "s",
+      "depth": 4
+     }
+    ],
+    "output": "p"
+   },
+   "assert": {
+    "error": "invalid_arguments"
+   }
+  },
+  {
+   "name": "too_many_steps",
+   "program": {
+    "version": 1,
+    "steps": [
+     {
+      "id": "s0",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "s1",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "s2",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "s3",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "s4",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "s5",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "s6",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "s7",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "s8",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "s9",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "s10",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "s11",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "s12",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "s13",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "s14",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "s15",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     },
+     {
+      "id": "s16",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     }
+    ],
+    "output": "s0"
+   },
+   "assert": {
+    "error": "invalid_arguments"
+   }
+  },
+  {
+   "name": "unknown_output",
+   "program": {
+    "version": 1,
+    "steps": [
+     {
+      "id": "s",
+      "op": "seed",
+      "entities": [
+       "block:alpha"
+      ]
+     }
+    ],
+    "output": "z"
+   },
+   "assert": {
+    "error": "invalid_arguments"
+   }
+  }
+ ]
+}
