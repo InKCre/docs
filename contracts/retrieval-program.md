@@ -13,7 +13,7 @@
 - 实体引用写作 `block:<id>` 或 `relation:<id>`。语料中的 `<id>` 是拓扑别名，测试按建图结果替换为数据库 ID。
 - 字段类型：`profile` 为正整数 embedding profile ID；`filters` 为 `{resolver?: {eq: string}, storage?: {eq: integer}}`；filter 步骤的 `resolver` 为非空字符串、`storage` 为正整数，均为精确匹配。
 - 校验从严：未知字段、可选字段写成 `null`、类型不符、实体引用格式不符（`block:` 或 `relation:` 后接正整数）都是 `invalid_arguments`。可选字段不需要时省略。`query` 去掉首尾空白后不得为空，各特征和 Source 都使用去空白后的文本。客户端 SDK 不得在发送前静默丢弃未知字段。
-- 成员判断类数组（`relation_contents`、`exclude`、`exclude_from`、`features` 以外）允许重复项，按集合处理，任何入口都不得因重复而拒绝；`features` 须不重复。
+- `relation_contents`、`exclude`、`exclude_from` 是成员判断，允许重复项并按集合处理，任何入口都不得因重复而拒绝；`features` 须不重复。
 - 数组与数值上限：`seed.entities` 1..100 项；`fuse.inputs` 1..8 项；`fuse.k` 为 0..1000；`fuse.weights` 每项为 0..100 的有限数，长度与 `inputs` 相同；`relation_weights` 每项为 -100..100 的有限数，小于等于 0 表示该类边不可用（不是参数错误）。
 
 ## 步骤结果
