@@ -10,7 +10,8 @@
 
 - 最多 16 个步骤。`id` 在程序内唯一，只能引用排在前面的步骤，所以程序天然无环。多轮检索由编排方逐次提交程序或调用工具完成。
 - `output` 必须是已有步骤。未知 `op`、重复 `id`、前向引用、参数越界都使整个程序返回 `invalid_arguments`，不执行任何步骤。
-- 实体引用写作 `block:<id>` 或 `relation:<id>`。
+- 实体引用写作 `block:<id>` 或 `relation:<id>`。语料中的 `<id>` 是拓扑别名，测试按建图结果替换为数据库 ID。
+- 字段类型：`profile` 为整数 embedding profile ID；`filters` 为 `{resolver?: {eq: string}, storage?: {eq: integer}}`；filter 步骤的 `resolver` 为字符串、`storage` 为整数，均为精确匹配；`fuse.weights` 为非负数数组，长度与 `inputs` 相同。
 
 ## 步骤结果
 
@@ -19,15 +20,15 @@
 | kind | 字段 | 含义 |
 | --- | --- | --- |
 | `seed` | `rank` | 由 seed 步骤给出，或作为传导的种子 |
-| `feature` | `feature`, `rank`, `score?`, `profile?`, `excerpt?`, `evidence?` | 特征命中 |
+| `feature` | `feature`, `rank`, `score?`, `profile?`, `excerpt?`, `evidence?` | 特征命中；`evidence` 为 `{kind, entity}`，说明词法命中的是哪种表示、哪份实体 |
 | `propagation` | `seed`, `blocks`, `relations`, `contribution` | 贡献最大的一条传导路径 |
 | `structure` | `from`, `relation`, `direction` | 一跳结构扩展所经的关系 |
 
-步骤 `status` 为 `found`、`not_found`、`limit_reached` 或 `failed`。
+步骤 `status` 为 `found`、`not_found`、`limit_reached` 或 `failed`。按 `limit` 截取前若干条是正常排序，不算 `limit_reached`；只有扩展预算耗尽才是 `limit_reached`。
 
 ## 操作
 
-**seed** `{entities}`：去重后保留顺序，第 i 项（从 1 起）得分 `1/i`。
+**seed** `{entities}`：去重后保留顺序，跳过不存在或不可读的实体，其余连续排名，第 i 项（从 1 起）得分 `1/i`。
 
 **feature** `{query, features, limit=20 (1..50), filters?, profile?}`：`features` 为非空的 `lexical`、`semantic` 子集；`filters` 与 MCP `query` 相同（`resolver.eq`、`storage.eq`，有过滤时不返回 Relation）。各特征独立排序，再按 RRF（k=60，rank 从 1 起）合并。单个特征失败记入步骤 `errors: [{feature, code, message}]`；全部失败时步骤为 `failed`。
 
@@ -40,9 +41,9 @@
 5. 结果排除种子，除非 `include_seeds`；总激活低于 `min_activation` 的节点丢弃。种子带 `seed` 理由。收到传导的节点带一条 `propagation` 理由，取各层中单路径贡献最大的一条；贡献相差不超过 1e-15 时取较短路径，再按关系 ID 序列字典序。
 6. 没有条目且未达上限时为 `not_found`。
 
-`f` 默认为 1。`similarity=true` 时须提供 `query`，`f = (1 + cos(query, relation embedding)) / 2`，使用 `profile` 或部署默认 profile；投影缺失或过期时 `f = 1`，并在步骤中记录 `similarity_missing` 次数。
+`f` 默认为 1。`similarity=true` 时须提供 `query`，`f = (1 + cos(query, relation embedding)) / 2`，使用 `profile` 或部署默认 profile；投影缺失或过期时 `f = 1`，`similarity_missing` 按检查过的边累计。
 
-**决策模型**：`decision=model` 时须提供 `query`。依扩展顺序，对有可用边的节点调用部署配置的决策模型，最多 `max_model_calls` 次。输入为 `{query, node: {entity, label}, candidates: [{relation, content, direction, neighbor: {entity, label}}]}`，按关系 ID 取前 16 条候选；输出为 `{weights: [{relation, weight}], stop}`，`weight` 只能是 0、0.5 或 1。模型权重乘到 `f` 上，未列出的候选按 1 计；`n_u` 不变，所以模型只能减弱传导，不能放大。`stop=true` 时该节点本层不向外传导。未配置模型、调用失败、输出不合法或次数用尽时，该节点按规则处理。步骤记录 `decision`（`rules`、`model` 或 `rules_fallback`）和 `model_calls`。只要有模型判断参与，步骤和程序的 `deterministic` 即为 false。
+**决策模型**：`decision=model` 时须提供 `query`。依扩展顺序，对有可用边的节点调用部署配置的决策模型，最多 `max_model_calls` 次。输入为 `{query, node: {entity, label}, candidates: [{relation, content, direction, neighbor: {entity, label}}]}`，按关系 ID 取前 16 条候选；输出为 `{weights: [{relation, weight}], stop}`，`weight` 只能是 0、0.5 或 1。模型权重乘到 `f` 上，未列出的候选按 1 计；`n_u` 不变，所以模型只能减弱传导，不能放大。`stop=true` 时该节点本层不向外传导。未配置模型、调用失败、输出不合法或次数用尽时，该节点按规则处理。步骤记录 `decision` 和 `model_calls`：未请求模型为 `rules`，所有节点都由模型判断为 `model`，任一节点退回规则为 `rules_fallback`。只要有模型判断参与，步骤和程序的 `deterministic` 即为 false。
 
 **expand** `{from, seeds_limit=5, direction=both, relation_contents?, limit=20 (1..100)}`：按种子规则取种子，列出一跳邻居（种子本身除外）。邻居得分取所连种子中的最高初始激活，每条所经关系记一条 `structure` 理由。
 
@@ -61,7 +62,7 @@
 ## 部署与暴露
 
 - 决策模型由部署配置的 `retrieval.decision_model` 指定，值为 AI 执行层可识别的模型标识；为空表示未配置。
-- HTTP：`POST /retrieval/programs`，请求体为 `{program}`，响应为程序结果；参数错误返回 422。
+- HTTP：`POST /retrieval/programs`，请求体为 `{program}`，响应为程序结果；参数错误返回 422。提供该入口的 Peer 在能力快照中公告 `core.retrieval_program.v1`，客户端经现有能力发现选择执行者；对端缺少能力或返回 404、405、501 时，客户端可以退回旧检索。
 - MCP Sink：
   - `query` 用 `features` 取代 `modes`，取值仍为 `lexical`、`semantic`，结果按 feature 步骤的规则给出 `score` 和 `reasons`，并保留 Source 结果与词法覆盖信息。
   - 新增只读工具 `run_retrieval_program`。
