@@ -35,7 +35,7 @@
 
 **seed** `{entities}`：去重后保留顺序，跳过不存在或不可读的实体，其余连续排名，第 i 项（从 1 起）得分 `1/i`。
 
-**feature** `{query, features, limit=20 (1..50), filters?, profile?}`：`features` 为非空的 `lexical`、`semantic` 子集；`filters` 与 MCP `query` 相同（`resolver.eq`、`storage.eq`，有过滤时不返回 Relation）。各特征独立排序，再按 RRF（k=60，rank 从 1 起）合并。结果实体与现有词法检索一致：命中的表示件先归到其读取目标，按读取目标排名和截取，每个命中的表示件作为一条带 `evidence` 的 `feature` 理由（受 8 条上限约束）。单个特征失败记入步骤 `errors: [{feature, code, message}]`：特征未配置、profile 不存在、所需索引表或列不存在为 `unavailable`，其余执行错误为 `failed`，`message` 为不含内部细节的通用说明；全部失败时步骤为 `failed`。
+**feature** `{query, features, limit=20 (1..50), filters?, profile?}`：`features` 为非空的 `lexical`、`semantic` 子集；`filters` 与 MCP `query` 相同（`resolver.eq`、`storage.eq`，有过滤时不返回 Relation）。各特征独立排序，再按 RRF（k=60，rank 从 1 起）合并。结果实体与现有词法检索一致：命中的表示件先归到其读取目标，按读取目标排名和截取，每个命中的表示件作为一条带 `evidence` 的 `feature` 理由（数量受读取目标的表示件数限制，全部保留）。单个特征失败记入步骤 `errors: [{feature, code, message}]`：特征未配置、profile 不存在、所需索引表或列不存在为 `unavailable`，其余执行错误为 `failed`，`message` 为不含内部细节的通用说明；全部失败时步骤为 `failed`。
 
 **propagate** `{from, seeds_limit=5 (1..20), direction=both, depth=2 (1..3), decay=0.5 (0,1], relation_weights?, relation_contents?, include_seeds=false, limit=20 (1..100), max_expansions=200 (1..1000), max_edges=2000 (1..10000), min_activation=1e-6, query?, similarity=false, profile?, decision=rules}`
 
