@@ -4,5 +4,5 @@
 
 [扩展文档发布规则](../20-product-tdd/extension-documentation-hosting.md)
 
-首次运行[仓库检查](../README.md)后，在本目录执行 `pnpm dev` 实时预览，`pnpm check`
-只复验站点。同仓 PR 通过检查后，在 Pages preview 运行摘要中查看该提交的预览地址或跳过原因。
+首次运行[仓库检查](../README.md)后，在本目录执行 `pnpm dev` 实时预览，`pnpm check` 只复验站点。同仓
+PR 通过检查后，在 Pages preview 运行摘要中查看该提交的预览地址或跳过原因。
