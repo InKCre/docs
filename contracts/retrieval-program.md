@@ -27,7 +27,7 @@
 | `propagation` | `seed`, `blocks`, `relations`, `contribution` | 贡献最大的一条传导路径 |
 | `structure` | `from`, `relation`, `direction` | 一跳结构扩展所经的关系 |
 
-每个条目最多带 8 条理由，按产生顺序保留前 8 条：seed 理由在传导理由之前；expand 按种子顺序、再按关系 ID；fuse 按输入顺序；feature 按请求中的特征顺序，同一特征内按命中名次。
+`seed` 和 `feature` 理由的数量受种子数、特征数和输入数限制，全部保留，不被截断。图理由（`propagation`、`structure`）可能随扇出增长，每个条目合计最多保留 8 条：`propagation` 按 `contribution` 降序在前（相同时取较短路径，再按关系 ID 序列字典序），`structure` 在后，按种子顺序、再按关系 ID。条目内理由的顺序为 seed、feature、propagation、structure；feature 按输入顺序、请求中的特征顺序、同一特征内的命中名次排列。
 
 步骤 `status` 为 `found`、`not_found`、`limit_reached` 或 `failed`。按 `limit` 截取前若干条是正常排序，不算 `limit_reached`；只有扩展预算（`max_expansions` 或 `max_edges`）耗尽才是 `limit_reached`。
 
@@ -37,7 +37,7 @@
 
 **feature** `{query, features, limit=20 (1..50), filters?, profile?}`：`features` 为非空的 `lexical`、`semantic` 子集；`filters` 与 MCP `query` 相同（`resolver.eq`、`storage.eq`，有过滤时不返回 Relation）。各特征独立排序，再按 RRF（k=60，rank 从 1 起）合并。结果实体与现有词法检索一致：命中的表示件先归到其读取目标，按读取目标排名和截取，每个命中的表示件作为一条带 `evidence` 的 `feature` 理由（受 8 条上限约束）。单个特征失败记入步骤 `errors: [{feature, code, message}]`：特征未配置、profile 不存在、所需索引表或列不存在为 `unavailable`，其余执行错误为 `failed`，`message` 为不含内部细节的通用说明；全部失败时步骤为 `failed`。
 
-**propagate** `{from, seeds_limit=5 (1..20), direction=both, depth=2 (1..3), decay=0.5 (0,1], relation_weights?, relation_contents?, include_seeds=false, limit=20 (1..100), max_expansions=200 (1..1000), max_edges=2000 (1..10000), min_activation=1e-6, query?, similarity=false, profile?, decision=rules, max_model_calls=8 (1..32)}`
+**propagate** `{from, seeds_limit=5 (1..20), direction=both, depth=2 (1..3), decay=0.5 (0,1], relation_weights?, relation_contents?, include_seeds=false, limit=20 (1..100), max_expansions=200 (1..1000), max_edges=2000 (1..10000), min_activation=1e-6, query?, similarity=false, profile?, decision=rules}`
 
 1. 种子：依次取 `from` 的条目，Relation 依次展开为 from、to 端点，去重后取前 `seeds_limit` 个。第 i 个种子初始激活 `1/i`。
 2. 节点 u 的可用边：与 u 相连、方向符合、内容在 `relation_contents` 允许范围内（若给出）、规则权重 `w = relation_weights[content] ?? 1` 大于 0 的关系，自环除外。平行边分别计数。`n_u` 为可用边数。
@@ -48,11 +48,11 @@
 
 `f` 默认为 1。`similarity=true` 时须提供 `query`，`f = (1 + cos(query, relation embedding)) / 2`，使用 `profile` 或部署默认 profile；投影缺失或过期时 `f = 1`，`similarity_missing` 按检查过的边累计。
 
-**决策模型**：`decision=model` 时须提供 `query`。依扩展顺序，对有可用边的节点调用部署配置的决策模型，最多 `max_model_calls` 次。输入为 `{query, node: {entity, label}, candidates: [{relation, content, direction, neighbor: {entity, label}}]}`，按关系 ID 取前 16 条候选；输出为 `{weights: [{relation, weight}], stop}`，`weight` 只能是 0、0.5 或 1。模型权重乘到 `f` 上，未列出的候选按 1 计；`n_u` 不变，所以模型只能减弱传导，不能放大。`stop=true` 时该节点本层不向外传导。未配置模型、调用失败、输出不合法或次数用尽时，该节点按规则处理。读取部署配置失败视同未配置，不使程序失败；为模型准备候选（读取标签等）失败时，该节点按规则处理，记为回退。`model_calls` 只计实际发出的调用。步骤记录 `decision` 和 `model_calls`：未请求模型为 `rules`；请求了模型但未配置，或任一节点退回规则，为 `rules_fallback`；其余为 `model`，包括已配置但没有节点需要调用（`model_calls=0`）。只要有模型判断被采纳，步骤和程序的 `deterministic` 即为 false。`deterministic` 只出现在程序结果和 propagate 步骤上。
+**决策模型**：`decision=model` 时须提供 `query`。依扩展顺序，对有可用边的节点调用部署配置的决策模型。调用次数不单独设预算，由 `max_expansions` 和请求总时限约束。输入为 `{query, node: {entity, label}, candidates: [{relation, content, direction, neighbor: {entity, label}}]}`，按关系 ID 取前 16 条候选；输出为 `{weights: [{relation, weight}], stop}`，`weight` 只能是 0、0.5 或 1。模型权重乘到 `f` 上，未列出的候选按 1 计；`n_u` 不变，所以模型只能减弱传导，不能放大。`stop=true` 时该节点本层不向外传导。未配置模型、调用失败或输出不合法时，该节点按规则处理。读取部署配置失败视同未配置，不使程序失败；为模型准备候选（读取标签等）失败时，该节点按规则处理，记为回退。步骤记录 `decision`：未请求模型为 `rules`；请求了模型但未配置，或任一节点退回规则，为 `rules_fallback`；其余为 `model`，包括已配置但没有节点需要调用。只要有模型判断被采纳，步骤和程序的 `deterministic` 即为 false。`deterministic` 只出现在程序结果和 propagate 步骤上。
 
 **expand** `{from, seeds_limit=5, direction=both, relation_contents?, limit=20 (1..100), max_edges=2000 (1..10000)}`：按种子规则取种子，依次列出一跳邻居（种子本身除外）。邻居得分取所连种子中的最高初始激活，每条所经关系记一条 `structure` 理由。若已读边数加上某种子的边数会超过 `max_edges`，在该种子前停止，状态为 `limit_reached`。
 
-**fuse** `{inputs, k=60 (0..1000), weights?, limit=20 (1..100)}`：`score = Σ weight_i / (k + rank_i)`，rank 为该条目在输入中的位置（从 1 起）。按输入顺序合并理由，完全相同的理由只保留一次。
+**fuse** `{inputs, k=60 (0..1000), weights?, limit=20 (1..100)}`：`score = Σ weight_i / (k + rank_i)`，rank 为该条目在输入中的位置（从 1 起）。合并各输入的理由，完全相同的理由只保留一次，再按上文的理由规则排序和截断图理由。
 
 **filter** `{from, entity_type?, resolver?, storage?, exclude?, exclude_from?, limit=20 (1..100)}`：保留原有顺序和分数。
 
