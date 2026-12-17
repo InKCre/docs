@@ -25,55 +25,32 @@ jobs:
       head_sha: ${{ steps.identity.outputs.head_sha }}
       pull_number: ${{ steps.identity.outputs.pull_number }}
     steps:
+      - name: Checkout the trusted preview controller
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: controller
+          persist-credentials: false
+
       - name: Resolve exact internal pull request
         id: identity
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         with:
           script: |
-            const runId = context.payload.workflow_run.id
-            const { data: run } = await github.rest.actions.getWorkflowRun({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              run_id: runId,
-            })
-            if (run.name !== 'Website checks' || run.path !== '.github/workflows/website-check.yml') {
-              core.setFailed('Preview must be orchestrated by the trusted Website checks workflow.')
+            const { resolvePreview } = await import(`file://${process.env.GITHUB_WORKSPACE}/controller/website/scripts/resolve-pages-preview.mjs`)
+            const { pullNumber, headSha, skip } = await resolvePreview(github, context)
+            if (skip) {
+              await core.summary.addRaw(`跳过预览 · ${headSha} · ${skip}`).write()
               return
             }
-            if (run.conclusion !== 'success' || run.event !== 'pull_request') {
-              core.setFailed('Preview delivery requires a successful pull-request check run.')
-              return
-            }
-            if (run.head_repository?.full_name !== `${context.repo.owner}/${context.repo.repo}`) {
-              core.setFailed('Fork pull requests are not eligible for preview credentials.')
-              return
-            }
-
-            const pulls = await github.rest.repos.listPullRequestsAssociatedWithCommit({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              commit_sha: run.head_sha,
-            })
-            const pull = pulls.data.find((candidate) =>
-              candidate.state === 'open' &&
-              candidate.base.ref === 'main' &&
-              candidate.base.repo.full_name === `${context.repo.owner}/${context.repo.repo}` &&
-              run.pull_requests.some((item) => item.number === candidate.number) &&
-              candidate.head.sha === run.head_sha &&
-              candidate.head.repo?.full_name === `${context.repo.owner}/${context.repo.repo}`
-            )
-            if (!pull) {
-              core.setFailed('Run is not the exact head of an eligible internal pull request.')
-              return
-            }
-
-            core.setOutput('branch', `preview/docs/pr-${pull.number}`)
-            core.setOutput('head_sha', run.head_sha)
-            core.setOutput('pull_number', String(pull.number))
+            core.setOutput('branch', `preview/docs/pr-${pullNumber}`)
+            core.setOutput('head_sha', headSha)
+            core.setOutput('pull_number', String(pullNumber))
 
   deploy:
     name: Deploy isolated pull-request preview
     needs: identity
+    if: needs.identity.outputs.pull_number != ''
     concurrency:
       group: pages-preview-docs-${{ needs.identity.outputs.pull_number }}
       queue: max
@@ -89,64 +66,6 @@ jobs:
       name: preview
       deployment: false
     steps:
-      - name: Reverify the current pull request before delivery
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
-        env:
-          PREVIEW_PULL_NUMBER: ${{ needs.identity.outputs.pull_number }}
-          PREVIEW_HEAD_SHA: ${{ needs.identity.outputs.head_sha }}
-        with:
-          script: |
-            const { data: pull } = await github.rest.pulls.get({
-              ...context.repo,
-              pull_number: Number(process.env.PREVIEW_PULL_NUMBER),
-            })
-            const repository = `${context.repo.owner}/${context.repo.repo}`
-            if (pull.state !== 'open' || pull.head.sha !== process.env.PREVIEW_HEAD_SHA ||
-                pull.base.ref !== 'main' || pull.base.repo.full_name !== repository ||
-                pull.head.repo?.full_name !== repository) {
-              core.setFailed('The current PR no longer matches the exact-head preview build.')
-            }
-
-      - name: Create the exact pull-request deployment
-        id: deployment
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
-        env:
-          PREVIEW_HEAD_SHA: ${{ needs.identity.outputs.head_sha }}
-        with:
-          script: |
-            const { data: deployment } = await github.rest.repos.createDeployment({
-              ...context.repo,
-              ref: process.env.PREVIEW_HEAD_SHA,
-              environment: 'preview',
-              auto_merge: false,
-              required_contexts: [],
-              transient_environment: true,
-              production_environment: false,
-              description: 'Cloudflare Pages pull-request preview',
-            })
-            core.setOutput('deployment_id', String(deployment.id))
-            await github.rest.repos.createDeploymentStatus({
-              ...context.repo,
-              deployment_id: deployment.id,
-              state: 'in_progress',
-              log_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
-            })
-
-      - name: Mark the pull-request preview pending
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
-        env:
-          PREVIEW_HEAD_SHA: ${{ needs.identity.outputs.head_sha }}
-        with:
-          script: |
-            await github.rest.repos.createCommitStatus({
-              ...context.repo,
-              sha: process.env.PREVIEW_HEAD_SHA,
-              context: 'docs preview',
-              state: 'pending',
-              description: '正在构建并部署预览',
-              target_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
-            })
-
       - name: Checkout the trusted preview controller
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -192,24 +111,65 @@ jobs:
           PYCODE
 
       - name: Reverify the current pull request before delivery
+        id: eligibility
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         env:
           PREVIEW_PULL_NUMBER: ${{ needs.identity.outputs.pull_number }}
           PREVIEW_HEAD_SHA: ${{ needs.identity.outputs.head_sha }}
         with:
           script: |
-            const { data: pull } = await github.rest.pulls.get({
-              ...context.repo,
-              pull_number: Number(process.env.PREVIEW_PULL_NUMBER),
-            })
-            const repository = `${context.repo.owner}/${context.repo.repo}`
-            if (pull.state !== 'open' || pull.head.sha !== process.env.PREVIEW_HEAD_SHA ||
-                pull.base.ref !== 'main' || pull.base.repo.full_name !== repository ||
-                pull.head.repo?.full_name !== repository) {
-              core.setFailed('The current PR no longer matches the exact-head preview build.')
+            const { checkPreview } = await import(`file://${process.env.GITHUB_WORKSPACE}/controller/website/scripts/resolve-pages-preview.mjs`)
+            const result = await checkPreview(github, context, Number(process.env.PREVIEW_PULL_NUMBER), process.env.PREVIEW_HEAD_SHA)
+            if (result.skip) {
+              await core.summary.addRaw(`跳过预览 · ${result.headSha} · ${result.skip}`).write()
+              return
             }
+            core.setOutput('current', 'true')
+
+      - name: Create the exact pull-request deployment
+        if: steps.eligibility.outputs.current == 'true'
+        id: deployment
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
+        env:
+          PREVIEW_HEAD_SHA: ${{ needs.identity.outputs.head_sha }}
+        with:
+          script: |
+            const { data: deployment } = await github.rest.repos.createDeployment({
+              ...context.repo,
+              ref: process.env.PREVIEW_HEAD_SHA,
+              environment: 'preview',
+              auto_merge: false,
+              required_contexts: [],
+              transient_environment: true,
+              production_environment: false,
+              description: 'Cloudflare Pages pull-request preview',
+            })
+            core.setOutput('deployment_id', String(deployment.id))
+            await github.rest.repos.createDeploymentStatus({
+              ...context.repo,
+              deployment_id: deployment.id,
+              state: 'in_progress',
+              log_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+            })
+
+      - name: Mark the pull-request preview pending
+        if: steps.eligibility.outputs.current == 'true'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
+        env:
+          PREVIEW_HEAD_SHA: ${{ needs.identity.outputs.head_sha }}
+        with:
+          script: |
+            await github.rest.repos.createCommitStatus({
+              ...context.repo,
+              sha: process.env.PREVIEW_HEAD_SHA,
+              context: 'docs preview',
+              state: 'pending',
+              description: '正在构建并部署预览',
+              target_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+            })
 
       - name: Deploy to the isolated Pages preview branch
+        if: steps.eligibility.outputs.current == 'true'
         id: pages
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0
         with:
@@ -226,6 +186,7 @@ jobs:
             --commit-dirty=false
 
       - name: Smoke-test the exact preview deployment
+        if: steps.eligibility.outputs.current == 'true'
         run: node controller/website/scripts/verify-pages-deployment.mjs
         env:
           CLOUDFLARE_PAGES_DEPLOYMENT_ID: ${{ steps.pages.outputs.pages-deployment-id }}
@@ -251,7 +212,7 @@ jobs:
             })
 
       - name: Report the preview result on the pull-request commit
-        if: ${{ always() }}
+        if: ${{ always() && steps.deployment.outputs.deployment_id != '' }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
         env:
           PREVIEW_HEAD_SHA: ${{ needs.identity.outputs.head_sha }}
@@ -260,6 +221,12 @@ jobs:
         with:
           script: |
             const succeeded = process.env.PREVIEW_RESULT === 'success'
+            await core.summary.addRaw(`Docs · ${process.env.PREVIEW_HEAD_SHA} · ${process.env.PREVIEW_RESULT}\n\n`).write()
+            if (succeeded) {
+              await core.summary.addLink('打开预览', process.env.PREVIEW_URL).write()
+            } else {
+              await core.summary.addRaw('修复交付错误后重跑 Pages preview。若制品已过期，请重跑对应提交的 Website checks。').write()
+            }
             await github.rest.repos.createCommitStatus({
               ...context.repo,
               sha: process.env.PREVIEW_HEAD_SHA,
