@@ -27,9 +27,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
-      - name: Verify Hub gitlink admission offline
-        run: bash 00-meta/test-submodule.sh
-
       - name: Install the pinned pnpm release
         uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413
         with:
@@ -42,11 +39,14 @@ jobs:
           cache: pnpm
           cache-dependency-path: website/pnpm-lock.yaml
 
-      - name: Install the frozen website package
-        run: pnpm --dir website install --frozen-lockfile
+      - name: Verify Hub and website
+        run: bash check.sh
 
-      - name: Verify the website contract
-        run: pnpm --dir website check
+      - name: Explain preview eligibility
+        if: github.event_name == 'pull_request' && (failure() || github.event.pull_request.head.repo.full_name != github.repository)
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: echo "跳过预览 · $HEAD_SHA · 仅为通过检查的同仓 PR 构建预览。可在仓库根执行 bash check.sh 复验。" >> "$GITHUB_STEP_SUMMARY"
 
   preview-artifact:
     name: Build exact-head static preview
