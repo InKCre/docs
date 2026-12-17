@@ -1,6 +1,6 @@
 # 检索程序合同 v1
 
-`core.retrieval_program.v1` 是[检索体系](../20-product-tdd/retrieval-architecture.md)的可执行合同。执行检索程序的 Peer 须通过[语料](retrieval-program.corpus.json)中的全部场景，客户端按本文解析结果。
+`core.retrieval_program.v1` 是[检索体系](../20-product-tdd/retrieval-architecture.md)的可执行合同。执行检索程序的 Peer 按本文实现并用自己的测试验证，客户端按本文解析结果。
 
 ## 程序
 
@@ -10,7 +10,7 @@
 
 - 最多 16 个步骤。`id` 在程序内唯一，只能引用排在前面的步骤，所以程序天然无环。多轮检索由编排方逐次提交程序或调用工具完成。
 - `output` 必须是已有步骤。未知 `op`、重复 `id`、前向引用、参数越界都使整个程序返回 `invalid_arguments`，不执行任何步骤。
-- 实体引用写作 `block:<id>` 或 `relation:<id>`。语料中的 `<id>` 是拓扑别名，测试按建图结果替换为数据库 ID。
+- 实体引用写作 `block:<id>` 或 `relation:<id>`。
 - 字段类型：`profile` 为正整数 embedding profile ID；`filters` 为 `{resolver?: {eq: string}, storage?: {eq: integer}}`；filter 步骤的 `resolver` 为非空字符串、`storage` 为正整数，均为精确匹配。
 - 校验从严：未知字段、可选字段写成 `null`、类型不符、实体引用格式不符（`block:` 或 `relation:` 后接正整数）都是 `invalid_arguments`。可选字段不需要时省略。`query` 去掉首尾空白后不得为空，各特征和 Source 都使用去空白后的文本。客户端 SDK 不得在发送前静默丢弃未知字段。
 - `relation_contents`、`exclude`、`exclude_from` 是成员判断，允许重复项并按集合处理，任何入口都不得因重复而拒绝；`features` 须不重复。
@@ -62,7 +62,7 @@
 {"status": "found", "deterministic": true, "items": [], "steps": [{"id": "s", "op": "seed", "status": "found", "count": 1}]}
 ```
 
-任一步骤为 `limit_reached` 时，程序为 `limit_reached`；否则输出为空且有步骤 `failed` 时为 `failed`；否则输出为空时为 `not_found`；其余为 `found`。输出条目可以附加 `label`。语料只比对 `status`、条目顺序、分数（绝对误差 1e-9）、理由以及步骤的 `id`、`op`、`status`、`count` 和 `decision`。
+任一步骤为 `limit_reached` 时，程序为 `limit_reached`；否则输出为空且有步骤 `failed` 时为 `failed`；否则输出为空时为 `not_found`；其余为 `found`。输出条目可以附加 `label`。
 
 ## 部署与暴露
 
