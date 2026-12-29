@@ -8,6 +8,8 @@
 
 每份资料事先算好可比对的特征。查询只比较这些特征，不经过图。文字线索、感知特征和语义向量都属于特征，区别只在特征如何得到、如何匹配。语义向量的计算可能吸收资料周边的关系，计算完成后仍按特征对待，有效性按[多种表示](feature-retrieval-and-media-interpretation.md#一份资料的多种表示)中本块版本与依赖的规则判断。文字线索见[特征检索与媒体](feature-retrieval-and-media-interpretation.md)，语义向量见[语义检索](semantic-retrieval-and-peer-capabilities.md)。
 
+例如，用“海边”同时匹配视频画面向量和字幕原话，合并排名后仍是特征检索。若要找发布该视频的原帖，需要再沿关系查找。把这两步写进同一个检索程序，就用到了混合检索。
+
 ## 图检索
 
 图检索在查询时利用资料之间的关系。按查询、资料或关系的含义是否参与决策，分为两种。
@@ -65,8 +67,11 @@
 
 ### 暴露
 
-- **HTTP**：检索程序入口接收脚本和可选的会话标识，返回结果条目、脚本的其他返回值、会话标识和诊断信息。错误分为预检、运行、超限和会话过期四类。提供该入口的 Peer 在能力快照中公告 `core.retrieval_program.v2`；客户端通过现有的能力发现选择执行者。
-- **MCP Sink**：`query` 提供特征检索；`run_retrieval_program` 接收脚本，是只读工具；`expand_entities` 和 `find_path` 仍属结构型图检索。`use-inkcre` Skill 说明三种范式，并给出脚本写法。
+- **特征检索**通过 HTTP 的 `POST /retrieval/features`、MCP Sink 的 `query` 和检索程序内的 `features(...)` 使用。Peer 公告 `core.feature_retrieval.v1`。调用方用 `features` 选择一种或多种特征，用 `target` 指明检索对象。例如 `{"query":"海边","target":"media","features":["semantic","words"]}` 同时检索画面与文字。核对索引覆盖用 `GET /retrieval/media/status` 或 `media_index_status`。
+- **图检索**沿关系查询近邻和路径。MCP Sink 提供 `expand_entities` 和 `find_path`。查询出处时以命中的原件为起点，按需要限定关系类型与方向。
+- **混合检索**通过 `POST /retrieval/programs` 或只读工具 `run_retrieval_program` 提交脚本和可选的会话标识。Peer 公告 `core.retrieval_program.v4`。结果包含条目、脚本的其他返回值、会话标识和诊断。诊断区分预检、运行、超限、会话过期和并发更新冲突。并发冲突可以沿用会话标识重试，过期后需重建会话。
+
+升级时同步更新 Peer、SDK 和调用脚本，重新建立脚本会话。按能力快照选择执行者，不回退到旧版词法或向量检索入口。`use-inkcre` Skill 提供检索程序的具体写法。
 
 传导的具体计算、预算和决策模型的输入输出写在各实现的单元设计中。各 Peer 用自己的测试验证实现，文档不作为测试输入。
 
